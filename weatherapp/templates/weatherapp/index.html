@@ -1748,6 +1748,32 @@ function showError(msg) {
     var ns=document.getElementById('news-section');
     if(ns) ns.style.display='none';
 }
+/* ── Cold-start banner (Render free tier waking up) ─────────────────────── */
+function showColdStart(city) {
+    ['left-loading','right-loading'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display='none'; });
+    var le=document.getElementById('left-empty');
+    if(le){
+        le.style.display='flex';
+        le.innerHTML = '<span class="e-icon">⏳</span><p style="font-size:0.88rem;color:rgba(255,255,255,0.85);text-align:center;">Server is waking up…<br><span style="font-size:0.78rem;opacity:0.7;">Free-tier servers sleep after 15 min. Please wait ~30 seconds and retry.</span></p><button class="locked-btn-sm" id="coldstart-retry-btn" style="margin-top:12px;cursor:pointer;">Retry Now</button>';
+        var btn=document.getElementById('coldstart-retry-btn');
+        if(btn) {
+            var countdown=30, t=setInterval(function(){
+                countdown--;
+                if(btn) btn.textContent='Retry Now (' + countdown + 's)';
+                if(countdown<=0){clearInterval(t); if(btn){btn.textContent='Retry Now'; btn.onclick=function(){searchCity(city||currentCity);};}}
+            },1000);
+            btn.onclick=function(){clearInterval(t); searchCity(city||currentCity);};
+        }
+    }
+    var re=document.getElementById('right-empty');
+    if(re){
+        re.style.display='flex';
+        re.innerHTML = '<span class="e-icon">⏳</span><p style="font-size:0.88rem;color:rgba(255,255,255,0.75);">Server is waking up — please retry in ~30 seconds.</p>';
+    }
+    var ns=document.getElementById('news-section');
+    if(ns) ns.style.display='none';
+}
+
 function retrySearch() {
     var city = currentCity;
     if (!city) {
@@ -2224,11 +2250,23 @@ function searchCity(city) {
     updateAuthLinks(city);
 
     var isAuth = window.APP && window.APP.authenticated;
+    /* Safe JSON parser — handles empty/HTML responses from cold-start */
+    function safeJson(r) {
+        if (r.status === 429) throw new Error('Rate limit exceeded. Please wait a moment.');
+        if (r.status === 502 || r.status === 503) throw new Error('__COLDSTART__');
+        return r.text().then(function(txt) {
+            if (!txt || !txt.trim()) throw new Error('__COLDSTART__');
+            try { return JSON.parse(txt); }
+            catch(e) {
+                // HTML error page (Render 502) → treat as cold-start
+                if (txt.trim().charAt(0) === '<') throw new Error('__COLDSTART__');
+                throw e;
+            }
+        });
+    }
+
     var fetchReqs = [
-        fetch('/api/weather/?city=' + encodeURIComponent(city)).then(function(r){
-            if (r.status === 429) throw new Error('Rate limit exceeded. Please wait a moment.');
-            return r.json();
-        })
+        fetch('/api/weather/?city=' + encodeURIComponent(city)).then(safeJson)
     ];
 
     if (isAuth) {
@@ -2238,20 +2276,25 @@ function searchCity(city) {
                     window.location.href = (window.APP && window.APP.loginUrl) ? window.APP.loginUrl : '/accounts/login/';
                     return null;
                 }
-                return r.json();
-            })
+                return safeJson(r);
+            }).catch(function(){ return null; })   // forecast failure is non-fatal
         );
     }
 
     Promise.all(fetchReqs).then(function(results) {
         var weatherData  = results[0];
         var forecastData = results.length > 1 ? results[1] : null;
-        if (weatherData.error) { showError(weatherData.error); return; }
+        if (!weatherData || weatherData.error) { showError(weatherData ? weatherData.error : 'No data received.'); return; }
         try { localStorage.setItem('lastCity', weatherData.city || city); } catch(e){}
         updateWeather(weatherData);
         if (forecastData && !forecastData.error) updateForecast(forecastData);
     }).catch(function(err){
-        showError(err.message || 'Network error — please try again.');
+        var msg = err.message || '';
+        if (msg === '__COLDSTART__') {
+            showColdStart(city);
+        } else {
+            showError(msg || 'Network error — please try again.');
+        }
         console.error(err);
     });
 }
