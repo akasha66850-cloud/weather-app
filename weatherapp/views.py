@@ -13,6 +13,8 @@ import email.utils
 from urllib.parse import quote as url_quote
 from concurrent.futures import ThreadPoolExecutor
 import folium
+from folium import MacroElement
+from jinja2 import Template
 
 from django.shortcuts import render
 from django.http import JsonResponse, HttpResponse
@@ -889,13 +891,145 @@ def _fetch_city_weather(item):
         return None
 
 
+# ═══════════════════════════════════════════════════════════════════════════════
+#  RainViewer radar helper
+# ═══════════════════════════════════════════════════════════════════════════════
+_RV_API = "https://api.rainviewer.com/public/weather-maps.json"
+_RV_CACHE_KEY = "rainviewer_frames"
+_RV_CACHE_TTL = 300          # 5 minutes
+_RV_MAX_NATIVE_ZOOM = 7      # hard cap per RainViewer public API docs
+_RV_COLOR = 2                # meteorological palette (green→yellow→red)
+_RV_OPTS = "1_1"             # smooth=1, snow=1
+
+
+def _fetch_rainviewer_frames():
+    """
+    Fetch RainViewer weather-maps.json and return a dict:
+      {
+        'host': 'https://tilecache.rainviewer.com',
+        'frames': [{'time': 1710000000, 'path': '/v2/radar/1710000000'}, ...],
+        'latest_path': '/v2/radar/...',
+        'latest_time': 1710000000,
+        'error': None,   # or error string
+      }
+    Results are cached for 5 minutes.  Never raises.
+    """
+    cached = cache.get(_RV_CACHE_KEY)
+    if cached:
+        return cached
+
+    result = {
+        'host': 'https://tilecache.rainviewer.com',
+        'frames': [],
+        'latest_path': None,
+        'latest_time': None,
+        'error': None,
+    }
+    try:
+        resp = requests.get(_RV_API, timeout=6)
+        resp.raise_for_status()
+        data = resp.json()
+        result['host'] = data.get('host', 'https://tilecache.rainviewer.com')
+        past = data.get('radar', {}).get('past', [])
+        if past:
+            result['frames'] = past
+            latest = past[-1]
+            result['latest_path'] = latest['path']
+            result['latest_time'] = latest['time']
+    except Exception as exc:
+        logger.warning("RainViewer fetch failed: %s", exc)
+        result['error'] = str(exc)
+
+    if result['frames']:
+        cache.set(_RV_CACHE_KEY, result, _RV_CACHE_TTL)
+    return result
+
+
+def _rv_tile_url(host, path):
+    """Build a RainViewer XYZ tile URL for the given frame."""
+    return f"{host}{path}/256/{{z}}/{{x}}/{{y}}/{_RV_COLOR}/{_RV_OPTS}.png"
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  OWM map-tile proxy  –  GET /api/map/tiles/<layer>/<z>/<x>/<y>.png
+# ═══════════════════════════════════════════════════════════════════════════════
+_OWM_ALLOWED_LAYERS = frozenset([
+    'precipitation_new', 'clouds_new', 'wind_new', 'temp_new', 'pressure_new',
+])
+_OWM_TILE_BASE = "https://tile.openweathermap.org/map"
+_OWM_TILE_CACHE_TTL = 600    # 10 minutes
+
+
+@require_GET
+def owm_tile_proxy(request, layer, z, x, y):
+    """
+    Proxy OWM map tiles server-side so the API key is never exposed in HTML.
+    Members only; validates layer name and coordinate ranges.
+    """
+    from accounts.security import api_login_required as _lrq
+    if not request.user.is_authenticated:
+        return HttpResponse(status=401)
+
+    # Validate layer
+    if layer not in _OWM_ALLOWED_LAYERS:
+        return HttpResponse(status=404)
+
+    # Validate z / x / y as integers in sane ranges
+    try:
+        iz, ix, iy = int(z), int(x), int(y)
+    except (ValueError, TypeError):
+        return HttpResponse(status=404)
+    if not (0 <= iz <= 18):
+        return HttpResponse(status=404)
+    max_tile = (1 << iz)          # 2**z tiles per axis
+    if not (0 <= ix < max_tile and 0 <= iy < max_tile):
+        return HttpResponse(status=404)
+
+    # Rate limit: 600 tiles per 10 min per user (generous for a map)
+    from accounts.security import check_rate_limit
+    if not check_rate_limit(request, f'owm_tile_{layer}', limit=600, timeout_seconds=600):
+        return HttpResponse(status=429)
+
+    cache_key = f"owm_tile_{layer}_{iz}_{ix}_{iy}"
+    cached_tile = cache.get(cache_key)
+    if cached_tile:
+        resp = HttpResponse(cached_tile, content_type='image/png')
+        resp['Cache-Control'] = 'public, max-age=600'
+        return resp
+
+    api_key = OPENWEATHER_API_KEY
+    if not api_key:
+        return HttpResponse(status=503)
+
+    url = f"{_OWM_TILE_BASE}/{layer}/{iz}/{ix}/{iy}.png?appid={api_key}"
+    try:
+        upstream = requests.get(url, timeout=8)
+        if not upstream.ok:
+            return HttpResponse(status=upstream.status_code)
+        tile_bytes = upstream.content
+        cache.set(cache_key, tile_bytes, _OWM_TILE_CACHE_TTL)
+        resp = HttpResponse(tile_bytes, content_type='image/png')
+        resp['Cache-Control'] = 'public, max-age=600'
+        return resp
+    except requests.Timeout:
+        return HttpResponse(status=504)
+    except Exception:
+        return HttpResponse(status=502)
+
+
 @require_GET
 def weather_map(request):
     """
     GET /api/map/?city=<name>
-    Builds an interactive Folium map of India with live weather bubbles on ~15 cities.
-    Caches the combined city data for 10 minutes.
-    If unauthenticated, returns a 401 HTML prompt with a login link.
+    Builds an interactive Folium map of India with:
+      • Live weather bubbles on 15 cities (colour-coded temperature)
+      • RainViewer radar overlay (animated, past 2 h, 10-min steps)
+      • OWM overlay tiles (precipitation, clouds, wind, temp) via proxy
+      • Play/Pause animation control (bottom-left glass card)
+      • Colour legend (bottom-right glass card)
+      • LayerControl so users can toggle layers
+    Members only: anonymous users get a 401 HTML prompt.
+    City weather cached 10 min; RainViewer frames cached 5 min.
     """
     if not request.user.is_authenticated:
         next_path = request.get_full_path()
@@ -944,7 +1078,7 @@ def weather_map(request):
 
     selected_city = request.GET.get("city", "").strip().lower()
 
-    # 1. Fetch or retrieve from cache
+    # 1. Fetch or retrieve city weather from cache
     weather_list = cache.get("map_weather")
     if not weather_list:
         with ThreadPoolExecutor(max_workers=8) as executor:
@@ -953,7 +1087,7 @@ def weather_map(request):
         if weather_list:
             cache.set("map_weather", weather_list, 600)  # 10 min cache
 
-    # If no data could be fetched, return friendly 502 HTML
+    # If no city data could be fetched, return friendly 502 HTML
     if not weather_list:
         return HttpResponse(
             """<!DOCTYPE html>
@@ -994,7 +1128,27 @@ def weather_map(request):
             content_type="text/html"
         )
 
-    # 2. Determine center and zoom (if city matches, center & zoom 8)
+    # 2. Fetch RainViewer frames (cached 5 min, never crashes)
+    rv = _fetch_rainviewer_frames()
+    rv_host = rv['host']
+    rv_frames = rv['frames']        # list of {time, path}
+    rv_latest_path = rv['latest_path']
+    rv_latest_time = rv['latest_time']
+    rv_error = rv['error']
+    radar_available = bool(rv_latest_path and rv_frames)
+
+    # Build IST timestamp label
+    rv_time_label = "Radar N/A"
+    if rv_latest_time:
+        try:
+            ist = pytz.timezone("Asia/Kolkata")
+            dt_utc = datetime.datetime.utcfromtimestamp(rv_latest_time).replace(tzinfo=pytz.utc)
+            dt_ist = dt_utc.astimezone(ist)
+            rv_time_label = f"Last updated {dt_ist.strftime('%H:%M')} IST"
+        except Exception:
+            rv_time_label = "Radar data loaded"
+
+    # 3. Determine map center and zoom
     center = [22.0, 78.9]
     zoom = 5
     selected_match = None
@@ -1006,15 +1160,52 @@ def weather_map(request):
                 selected_match = item
                 break
 
-    # 3. Base Folium Map using ArcGIS World Topo Map
+    # 4. Base Folium Map (Esri World Topo)
     india_map = folium.Map(
         location=center,
         zoom_start=zoom,
         tiles='https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-        attr='Tiles &copy; Esri &mdash; DeLorme, NAVTEQ, TomTom, Intermap, USGS, FAO, NPS, NRCAN, GeoBase, and the GIS User Community'
+        attr='Tiles &copy; Esri &mdash; DeLorme, NAVTEQ, TomTom, Intermap, USGS, FAO, NPS, NRCAN, GeoBase, and the GIS User Community',
+        name='Topo Map',
     )
 
-    # 4. Add city markers with DivIcon, Tooltip, and Popup
+    # 5. RainViewer radar layer (most recent frame, shown by default)
+    if radar_available:
+        latest_tile_url = _rv_tile_url(rv_host, rv_latest_path)
+        folium.TileLayer(
+            tiles=latest_tile_url,
+            attr='Weather data by <a href="https://rainviewer.com" target="_blank">RainViewer</a>',
+            name='Rain Radar',
+            overlay=True,
+            control=True,
+            show=True,
+            opacity=0.7,
+            max_native_zoom=_RV_MAX_NATIVE_ZOOM,
+            max_zoom=18,
+        ).add_to(india_map)
+
+    # 6. OWM overlay layers (proxied – API key never in HTML)
+    owm_layers = [
+        ('precipitation_new', 'Precipitation (OWM)', True),
+        ('clouds_new',        'Clouds (OWM)',        False),
+        ('wind_new',          'Wind (OWM)',           False),
+        ('temp_new',          'Temperature (OWM)',    False),
+    ]
+    for owm_layer_id, owm_name, owm_show in owm_layers:
+        proxy_url = f"/api/map/tiles/{owm_layer_id}/{{z}}/{{x}}/{{y}}.png"
+        folium.TileLayer(
+            tiles=proxy_url,
+            attr='Weather layers &copy; <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a>',
+            name=owm_name,
+            overlay=True,
+            control=True,
+            show=False,
+            opacity=0.65,
+            max_native_zoom=18,
+            max_zoom=18,
+        ).add_to(india_map)
+
+    # 7. Add city markers (DivIcon, Tooltip, Popup) — same as before
     for item in weather_list:
         name = item["name"]
         lat = item["lat"]
@@ -1115,6 +1306,238 @@ def weather_map(request):
             popup=folium.Popup(popup_html, max_width=260),
         )
         marker.add_to(india_map)
+
+    # 8. LayerControl (collapsed=False so user sees all layer options)
+    folium.LayerControl(collapsed=False).add_to(india_map)
+
+    # 9. Inject animation control + legend via MacroElement
+    # Build JS arrays for frame URLs and timestamps (IST)
+    ist_tz = pytz.timezone("Asia/Kolkata")
+    frame_urls_js = "[]"
+    frame_times_js = "[]"
+    if radar_available:
+        url_list = [_rv_tile_url(rv_host, f['path']) for f in rv_frames]
+        time_list = []
+        for f in rv_frames:
+            try:
+                dt_utc = datetime.datetime.utcfromtimestamp(f['time']).replace(tzinfo=pytz.utc)
+                dt_ist = dt_utc.astimezone(ist_tz)
+                time_list.append(dt_ist.strftime('%H:%M IST'))
+            except Exception:
+                time_list.append('--:-- IST')
+        frame_urls_js = json.dumps(url_list)
+        frame_times_js = json.dumps(time_list)
+
+    radar_notice = ""
+    if not radar_available:
+        radar_notice = "⚠️ Radar temporarily unavailable"
+
+    animation_macro_html = f"""
+    {{% macro script(this, kwargs) %}}
+    (function() {{
+        // ── Radar animation state ──────────────────────────────────────────
+        var frameUrls  = {frame_urls_js};
+        var frameTimes = {frame_times_js};
+        var radarAvailable = frameUrls.length > 0;
+        var currentFrame = frameUrls.length > 0 ? frameUrls.length - 1 : 0;
+        var playing = false;
+        var speed   = 600;   // ms per frame
+        var timer   = null;
+        var radarLayer = null;
+
+        // Find the Rain Radar tile layer Leaflet object
+        var map = window._leaflet_map || null;
+        // Leaflet stores it on the map as _layers
+        function findRadarLayer() {{
+            if (!map) return null;
+            var found = null;
+            map.eachLayer(function(l) {{
+                if (l.options && l.options.name === 'Rain Radar') found = l;
+            }});
+            return found;
+        }}
+
+        // Wait for Leaflet map to be ready
+        var readyAttempts = 0;
+        function waitForMap() {{
+            var mapDiv = document.querySelector('.folium-map');
+            if (!mapDiv) {{ if (++readyAttempts < 30) setTimeout(waitForMap, 200); return; }}
+            // Get the Leaflet map object from the div's _leaflet_id
+            var maps = [];
+            for (var key in window) {{
+                try {{
+                    if (window[key] && window[key]._containerId !== undefined) maps.push(window[key]);
+                }} catch(e) {{}}
+            }}
+            // Try global map variable set by Folium (usually window.map or window.map_<id>)
+            for (var k in window) {{
+                if (k.startsWith('map_') && window[k] && window[k].eachLayer) {{
+                    map = window[k]; break;
+                }}
+            }}
+            if (!map && window.map && window.map.eachLayer) map = window.map;
+            if (map) {{
+                radarLayer = findRadarLayer();
+                buildControls();
+            }} else if (++readyAttempts < 30) {{
+                setTimeout(waitForMap, 200);
+            }}
+        }}
+        setTimeout(waitForMap, 300);
+
+        function setFrame(idx) {{
+            if (!radarAvailable || !radarLayer) return;
+            currentFrame = idx;
+            var url = frameUrls[idx];
+            radarLayer.setUrl(url);
+            var lbl = document.getElementById('rv-time-label');
+            if (lbl) lbl.textContent = frameTimes[idx] || '';
+            var slider = document.getElementById('rv-slider');
+            if (slider) slider.value = idx;
+        }}
+
+        function nextFrame() {{
+            if (!radarAvailable) return;
+            var next = (currentFrame + 1) % frameUrls.length;
+            setFrame(next);
+        }}
+
+        function togglePlay() {{
+            if (!radarAvailable) return;
+            playing = !playing;
+            var btn = document.getElementById('rv-play-btn');
+            if (playing) {{
+                btn.textContent = '⏸';
+                btn.title = 'Pause animation';
+                timer = setInterval(nextFrame, speed);
+            }} else {{
+                btn.textContent = '▶';
+                btn.title = 'Play animation';
+                clearInterval(timer);
+            }}
+        }}
+
+        function buildControls() {{
+            // ── Animation control (bottom-left) ──────────────────────────
+            var ctrl = document.createElement('div');
+            ctrl.id = 'rv-anim-ctrl';
+            ctrl.style.cssText = [
+                'position:fixed',
+                'bottom:28px',
+                'left:14px',
+                'z-index:1200',
+                'background:rgba(15,23,42,0.82)',
+                'backdrop-filter:blur(12px)',
+                '-webkit-backdrop-filter:blur(12px)',
+                'border:1px solid rgba(255,255,255,0.14)',
+                'border-radius:14px',
+                'padding:10px 14px',
+                'display:flex',
+                'flex-direction:column',
+                'gap:6px',
+                'min-width:200px',
+                'max-width:260px',
+                'box-shadow:0 4px 20px rgba(0,0,0,0.5)',
+                'font-family:Inter,system-ui,sans-serif',
+            ].join(';');
+
+            var radarNotice = {json.dumps(radar_notice)};
+            if (radarNotice) {{
+                ctrl.innerHTML = '<div style="font-size:12px;color:#fbbf24;text-align:center;">' + radarNotice + '</div>';
+            }} else {{
+                var row1 = '<div style="display:flex;align-items:center;gap:8px;">' +
+                    '<button id="rv-play-btn" title="Play animation" style="' +
+                        'background:#3b82f6;border:none;border-radius:6px;' +
+                        'color:#fff;font-size:14px;width:30px;height:30px;' +
+                        'cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">' +
+                    '▶</button>' +
+                    '<div style="flex:1;min-width:0;">' +
+                        '<div style="font-size:10px;color:#94a3b8;margin-bottom:3px;white-space:nowrap;">🌧 Radar animation</div>' +
+                        '<input id="rv-slider" type="range" min="0" max="' + (frameUrls.length-1) + '" value="' + currentFrame + '" ' +
+                            'style="width:100%;accent-color:#3b82f6;cursor:pointer;">' +
+                    '</div></div>';
+                var row2 = '<div id="rv-time-label" style="font-size:11px;color:#e2e8f0;text-align:center;">' +
+                    (frameTimes[currentFrame] || '') + '</div>';
+                ctrl.innerHTML = row1 + row2;
+
+                // Wire up events after inserting
+                setTimeout(function() {{
+                    var playBtn = document.getElementById('rv-play-btn');
+                    if (playBtn) playBtn.addEventListener('click', togglePlay);
+                    var slider = document.getElementById('rv-slider');
+                    if (slider) {{
+                        slider.addEventListener('input', function() {{
+                            if (playing) {{ clearInterval(timer); playing = false; document.getElementById('rv-play-btn').textContent = '▶'; }}
+                            setFrame(parseInt(this.value, 10));
+                        }});
+                    }}
+                }}, 50);
+            }}
+
+            document.body.appendChild(ctrl);
+
+            // ── Legend (bottom-right) ───────────────────────────────────
+            var legend = document.createElement('div');
+            legend.style.cssText = [
+                'position:fixed',
+                'bottom:28px',
+                'right:14px',
+                'z-index:1200',
+                'background:rgba(15,23,42,0.82)',
+                'backdrop-filter:blur(12px)',
+                '-webkit-backdrop-filter:blur(12px)',
+                'border:1px solid rgba(255,255,255,0.14)',
+                'border-radius:14px',
+                'padding:10px 14px',
+                'font-family:Inter,system-ui,sans-serif',
+                'font-size:11px',
+                'color:#e2e8f0',
+                'box-shadow:0 4px 20px rgba(0,0,0,0.5)',
+                'min-width:130px',
+            ].join(';');
+
+            legend.innerHTML = [
+                '<div style="font-weight:700;margin-bottom:7px;font-size:12px;">Radar intensity</div>',
+                '<div style="display:flex;flex-direction:column;gap:4px;">',
+                _legendRow('#99f', 'Very light (&lt;0.1 mm/h)'),
+                _legendRow('#36f', 'Light (0.1–1 mm/h)'),
+                _legendRow('#3c3', 'Moderate (1–4 mm/h)'),
+                _legendRow('#ff0', 'Heavy (4–16 mm/h)'),
+                _legendRow('#f80', 'Very heavy (16–50 mm/h)'),
+                _legendRow('#f00', 'Extreme (&gt;50 mm/h)'),
+                '</div>',
+                '<div style="margin-top:8px;font-size:9px;color:#64748b;">{rv_time_label}</div>',
+                '<div style="margin-top:3px;font-size:9px;color:#64748b;">Radar © <a href=\\"https://rainviewer.com\\" target=\\"_blank\\" style=\\"color:#94a3b8;\\">RainViewer</a></div>',
+            ].join('');
+
+            document.body.appendChild(legend);
+
+            // Raise marker pane above radar (z-index)
+            var style = document.createElement('style');
+            style.textContent = '.leaflet-marker-pane {{ z-index: 650 !important; }} .leaflet-tooltip-pane {{ z-index: 660 !important; }} .leaflet-popup-pane {{ z-index: 670 !important; }}';
+            document.head.appendChild(style);
+        }}
+
+        function _legendRow(color, label) {{
+            return '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<div style="width:16px;height:10px;border-radius:3px;background:' + color + ';flex-shrink:0;"></div>' +
+                '<span>' + label + '</span></div>';
+        }}
+    }})();
+    {{% endmacro %}}
+    """
+
+    # Use MacroElement to inject the JS
+    from folium import MacroElement
+    from jinja2 import Template as JinjaTemplate
+
+    class RadarAnimControl(MacroElement):
+        def __init__(self, html_str):
+            super().__init__()
+            self._template = JinjaTemplate(html_str)
+
+    radar_ctrl = RadarAnimControl(animation_macro_html)
+    india_map.get_root().add_child(radar_ctrl)
 
     rendered_html = india_map.get_root().render()
     return HttpResponse(rendered_html, content_type="text/html")

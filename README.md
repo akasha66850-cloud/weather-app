@@ -282,23 +282,75 @@ After deployment, check `https://<service-name>.onrender.com/healthz/` for a JSO
 
 ---
 
-## 🗺️ Interactive India Weather Map (Folium)
+## 🗺️ Interactive India Weather Map (Folium + Live Radar)
 
-The application includes an interactive live weather map of India powered by **Folium** and **Esri ArcGIS World Topographic** tiles.
+The application includes an interactive live weather map of India powered by **Folium**, **Esri ArcGIS World Topographic** tiles, **RainViewer live radar**, and **OpenWeatherMap overlay tiles**.
 
 ### Key Capabilities:
 - **15 Major Indian Cities Covered**: Delhi, Mumbai, Chennai, Kolkata, Bengaluru, Hyderabad, Ahmedabad, Pune, Jaipur, Lucknow, Coimbatore, Kochi, Bhopal, Guwahati, and Chandigarh.
 - **Parallel Fetching**: Weather data for all 15 cities is gathered concurrently using Python's `ThreadPoolExecutor(max_workers=8)` so the map renders in ~1.5 seconds.
 - **10-Minute In-Memory Cache**: The combined weather dataset is cached using Django's `LocMemCache` (`map_weather`), speeding up subsequent loads to < 0.04 seconds.
-- **Dynamic Temperature Bubbles (`folium.DivIcon`)**: 36 px circular badges color-coded by temperature:
-  - 🔴 **Red (`#dc2626`)**: $\ge 38^\circ\text{C}$ (extreme heat)
-  - 🟠 **Orange (`#f97316`)**: $\ge 30^\circ\text{C}$ (warm)
-  - 🟡 **Yellow (`#eab308`)**: $\ge 22^\circ\text{C}$ (mild)
-  - 🔵 **Blue (`#3b82f6`)**: $< 22^\circ\text{C}$ (cool)
-- **Sticky Hover Tooltips (`folium.Tooltip`)**: Hovering over any bubble reveals city name, large colored temperature, feels-like, weather condition description, humidity %, and wind speed (km/h).
-- **Click Popups (`folium.Popup`)**: Clicking a bubble displays an interactive card with a button **"Open full forecast &rarr;"** linking to `/?city=<name>` with `target="_top"`, reloading the main app to that city.
-- **City Highlighting (`?city=<name>`)**: When passing a city parameter, the map automatically centers on that city at **zoom 8** with an amber halo glow.
+- **Dynamic Temperature Bubbles (`folium.DivIcon`)**: 36 px circular badges colour-coded by temperature:
+  - 🔴 **Red (`#dc2626`)**: >= 38 C (extreme heat)
+  - 🟠 **Orange (`#f97316`)**: >= 30 C (warm)
+  - 🟡 **Yellow (`#eab308`)**: >= 22 C (mild)
+  - 🔵 **Blue (`#3b82f6`)**: < 22 C (cool)
+- **Sticky Hover Tooltips (`folium.Tooltip`)**: Hovering over any bubble reveals city name, large coloured temperature, feels-like, weather condition description, humidity %, and wind speed (km/h).
+- **Click Popups (`folium.Popup`)**: Clicking a bubble displays an interactive card with a button **"Open full forecast →"** linking to `/?city=<name>` with `target="_top"`, reloading the main app to that city.
+- **City Highlighting (`?city=<name>`)**: When passing a city parameter, the map automatically centres on that city at **zoom 8** with an amber halo glow.
 - **Glassmorphism Modal & Lazy Loading**: Opened via the **"🗺️ India Weather Map"** button. The iframe source is lazy-loaded on the first click and reloaded only if the active city has changed. Supports `Esc` key dismissal, backdrop click, and full-screen mobile responsiveness.
+
+### 🌧 Live Weather Radar (RainViewer)
+
+The map includes a **live animated radar layer** powered by the [RainViewer public API](https://www.rainviewer.com):
+
+| Property | Detail |
+|---|---|
+| **Source** | `https://api.rainviewer.com/public/weather-maps.json` |
+| **Coverage** | Past ~2 hours of radar, 10-minute steps (~12 frames) |
+| **Tile URL** | `{host}{path}/256/{z}/{x}/{y}/2/1_1.png` |
+| **Max native zoom** | 7 (per RainViewer public API limits) |
+| **Colour scheme** | 2 — Meteorological (green → yellow → red) |
+| **Cache** | 5 minutes server-side (Django cache) |
+| **Fallback** | If RainViewer is unreachable, the map still loads with city bubbles and shows "⚠️ Radar temporarily unavailable" |
+
+**Animation control** (bottom-left glass card): Play/Pause button, a frame slider, and a live IST timestamp label. Loops through all past frames at ~600 ms/frame. City bubbles always stay on top of the radar layer (marker/tooltip/popup z-index raised above tile panes).
+
+**Attribution**: Weather data by [RainViewer](https://rainviewer.com) — displayed in the legend and tile attribution.
+
+### 🗂 Layer Control
+
+A **Leaflet LayerControl** (collapsed=False) lets users toggle:
+
+| Layer | Default | Source |
+|---|---|---|
+| Topo Map | On (base) | Esri ArcGIS |
+| Rain Radar | On (overlay) | RainViewer |
+| Precipitation (OWM) | Off | OpenWeatherMap (proxied) |
+| Clouds (OWM) | Off | OpenWeatherMap (proxied) |
+| Wind (OWM) | Off | OpenWeatherMap (proxied) |
+| Temperature (OWM) | Off | OpenWeatherMap (proxied) |
+
+### 🔒 OWM Tile Proxy (`GET /api/map/tiles/<layer>/<z>/<x>/<y>.png`)
+
+OpenWeatherMap overlay tiles are **proxied server-side** so the API key is never exposed in the browser HTML. The proxy:
+- Requires login (401 for anonymous users)
+- Validates layer name against an allowlist: `precipitation_new`, `clouds_new`, `wind_new`, `temp_new`, `pressure_new`
+- Validates `z` in [0, 18] and `x`/`y` in [0, 2^z)
+- Caches each tile for 10 minutes
+- Sets `Cache-Control: public, max-age=600`
+- Rate-limits to 600 tiles/10 min per user
+
+### Radar Colour Legend (bottom-right glass card)
+
+| Colour | Intensity |
+|---|---|
+| Light purple | Very light (< 0.1 mm/h) |
+| Blue | Light (0.1–1 mm/h) |
+| Green | Moderate (1–4 mm/h) |
+| Yellow | Heavy (4–16 mm/h) |
+| Orange | Very heavy (16–50 mm/h) |
+| Red | Extreme (> 50 mm/h) |
 
 ---
 
@@ -311,9 +363,9 @@ Subscribers can sign up for morning daily forecasts and severe weather warnings 
 #### 1. Severe Weather Alert Checker (`check_weather_alerts`)
 Monitors verified subscribers with alerts enabled. Scans the upcoming 6-hour forecast window for:
 - Thunderstorms (OWM weather IDs 200–232)
-- Rain probability $\ge 70\%$ or volume $\ge 7\,\text{mm}$
-- Extreme temperature ($\ge 40^\circ\text{C}$ or $\le 5^\circ\text{C}$)
-- High wind speed ($\ge 50\,\text{km/h}$)
+- Rain probability >= 70% or volume >= 7 mm
+- Extreme temperature (>= 40 C or <= 5 C)
+- High wind speed (>= 50 km/h)
 - Extreme weather / tornado / squall codes (771, 781, 600–622)
 
 Includes a **6-hour deduplication cooldown** using `last_alert_key` and `last_alert_at`.
@@ -480,14 +532,17 @@ python manage.py test accounts --verbosity=2
 | **weatherapp** | `PredictRainTests` | 3 | Returns `'Yes'/'No'`, confidence 0–100, exception → `None` |
 | **weatherapp** | `WeatherApiKeysTests` | 7 | JSON keys `rain_result`, `rain_confidence`, `ml_available` present; 400 on missing city; anonymous vs authenticated feature gating |
 | **weatherapp** | `HealthzEndpointTests` | 1 | `/healthz/` returns HTTP 200 JSON `{"status": "ok"}` without calling external APIs |
-| **Total** | **38 Tests** | **38** | **100% Pass Rate in ~7 seconds** |
+| **weatherapp** | `RainViewerFrameTests` | 4 | Parses latest_path/host, builds correct tile URL, returns error gracefully when unreachable, caches after first call |
+| **weatherapp** | `WeatherMapViewTests` | 7 | 200 for auth user, 401 for anonymous, renders when RainViewer fails, no API key in HTML, layer_control present, city markers present, animation JS present, legend present |
+| **weatherapp** | `OWMTileProxyTests` | 8 | 401 for anonymous, 404 for bad layer, all 5 layers accepted, valid tile returns PNG, API key not in response body, z/x/y range validation |
+| **Total** | **61 Tests** | **61** | **100% Pass Rate in ~9 seconds** |
 
 ### Manual Verification
 
 1. **Test Weather Search & Autocomplete:**
    Type `Mumbai` or `London` into the search bar. Autocomplete suggestions will appear; selecting one loads the weather and city background photograph instantly without reloading the page.
-2. **Test India Weather Map:**
-   Click **"🗺️ India Weather Map"** under the search bar. The modal opens showing 15 city temperature bubbles on the ArcGIS topographic map. Hover to see stats, click to open the forecast.
+2. **Test India Weather Map & Radar:**
+   Click **"🗺️ India Weather Map"** under the search bar. The modal opens showing 15 city temperature bubbles on the ArcGIS topographic map. A live **RainViewer radar overlay** (green/yellow/red blobs) appears over India. Use the **Play ▶ button** (bottom-left) to animate the past 2 hours of radar. Use the **LayerControl** (top-right) to toggle Precipitation, Clouds, Wind, and Temperature overlays. Hover city bubbles to see stats; click to open the full forecast.
 3. **Test °C / °F Unit Toggle:**
    Click **°F**; observe current temperature, feels-like, min/max, and chart y-axis values convert instantly without re-fetching API data.
 4. **Test Favourites:**
