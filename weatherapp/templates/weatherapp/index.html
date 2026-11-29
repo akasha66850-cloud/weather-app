@@ -923,6 +923,18 @@
         }
         .map-modal-title { font-size: 0.92rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; letter-spacing: 0.02em; }
         .map-modal-title .badge { font-size: 0.68rem; background: rgba(249,115,22,0.2); color: var(--accent); border: 1px solid rgba(249,115,22,0.4); padding: 2px 7px; border-radius: 10px; font-weight: 600; }
+        .map-modal-title .date-pill {
+            font-size: 0.68rem;
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            backdrop-filter: blur(8px);
+            white-space: nowrap;
+        }
         .map-modal-close {
             background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
             border-radius: 50%; width: 32px; height: 32px;
@@ -1002,6 +1014,7 @@
         @media (max-width: 480px) {
             .right-content { padding: 56px 16px 20px; }
             .condition-heading { font-size: 1.9rem; }
+            .map-modal-title .date-pill { display: none; }
         }
 
         /* ═══════════════════════════════════════════════════════════
@@ -1437,6 +1450,7 @@
             <div class="map-modal-title">
                 <span>🗺️</span> India Live Weather Map
                 <span class="badge">Live &bull; Folium</span>
+                <span class="date-pill" id="map-modal-date-pill"></span>
             </div>
             <button class="map-modal-close" id="map-modal-close-btn" aria-label="Close India Weather Map">✕</button>
         </div>
@@ -2351,11 +2365,34 @@ function searchCity(city) {
     var mapCloseBtn    = document.getElementById('map-modal-close-btn');
     var mapIframe      = document.getElementById('map-iframe');
     var mapLoading     = document.getElementById('map-loading');
+    var mapDatePill    = document.getElementById('map-modal-date-pill');
     var lastLoadedCity = null;
 
     if (!openMapBtn || !mapModal) return;
 
+    function updateMapDate() {
+        if (!mapDatePill) return;
+        try {
+            var formatter = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Kolkata',
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+            mapDatePill.textContent = formatter.format(new Date());
+        } catch (e) {
+            mapDatePill.textContent = new Date().toLocaleDateString('en-GB', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+    }
+
     function openModal() {
+        updateMapDate();
         var targetCity = currentCity || window.INITIAL_CITY || '';
         if (!mapIframe.src || lastLoadedCity !== targetCity) {
             mapLoading.style.display = 'flex'; mapLoading.style.opacity = '1';
