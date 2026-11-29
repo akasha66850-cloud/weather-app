@@ -13,8 +13,6 @@ import email.utils
 from urllib.parse import quote as url_quote
 from concurrent.futures import ThreadPoolExecutor
 import folium
-from folium import MacroElement
-from jinja2 import Template
 
 from django.shortcuts import render
 from django.http import JsonResponse, HttpResponse
@@ -828,12 +826,10 @@ def sms_unsubscribe(request):
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-#  INTERACTIVE INDIA WEATHER MAP (Folium Temperature Heat Map)
+#  INTERACTIVE INDIA WEATHER MAP (Folium)
 # ═══════════════════════════════════════════════════════════════════════════════
 
-# Expanded to ~40 major Indian cities across all states and regions
 MAP_CITIES = {
-    # Existing 15
     "Delhi": (28.6139, 77.2090),
     "Mumbai": (19.0760, 72.8777),
     "Chennai": (13.0827, 80.2707),
@@ -849,33 +845,6 @@ MAP_CITIES = {
     "Bhopal": (23.2599, 77.4126),
     "Guwahati": (26.1445, 91.7362),
     "Chandigarh": (30.7333, 76.7794),
-
-    # Additional ~25 major cities across all states/regions
-    "Srinagar": (34.0837, 74.7973),
-    "Shimla": (31.1048, 77.1734),
-    "Dehradun": (30.3165, 78.0322),
-    "Amritsar": (31.6340, 74.8723),
-    "Varanasi": (25.3176, 82.9739),
-    "Patna": (25.6127, 85.1589),
-    "Ranchi": (23.3441, 85.3096),
-    "Bhubaneswar": (20.2961, 85.8245),
-    "Raipur": (21.2514, 81.6296),
-    "Nagpur": (21.1458, 79.0882),
-    "Indore": (22.7196, 75.8577),
-    "Surat": (21.1702, 72.8311),
-    "Goa": (15.2993, 74.1240),
-    "Visakhapatnam": (17.6868, 83.2185),
-    "Vijayawada": (16.5062, 80.6480),
-    "Madurai": (9.9252, 78.1198),
-    "Tiruchirappalli": (10.7905, 78.7047),
-    "Thiruvananthapuram": (8.5241, 76.9366),
-    "Mangalore": (12.9141, 74.8560),
-    "Agartala": (23.8315, 91.2868),
-    "Shillong": (25.5788, 91.8933),
-    "Imphal": (24.8170, 93.9368),
-    "Aizawl": (23.7271, 92.7176),
-    "Kohima": (25.6751, 94.1086),
-    "Gangtok": (27.3389, 88.6065),
 }
 
 
@@ -920,86 +889,13 @@ def _fetch_city_weather(item):
         return None
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-#  OWM Temperature Map-Tile Proxy  –  GET /api/map/tiles/temp/<z>/<x>/<y>.png
-# ═══════════════════════════════════════════════════════════════════════════════
-# Minimal 1x1 transparent PNG fallback byte string
-_TRANSPARENT_1X1_PNG = (
-    b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
-    b'\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\rIDATx\x9cc`\x00\x00\x00'
-    b'\x02\x00\x01H\xaf\xa4q\x00\x00\x00\x00IEND\xaeB`\x82'
-)
-
-
-@require_GET
-def owm_temp_tile_proxy(request, z, x, y):
-    """
-    Proxy OWM temp_new map tiles server-side so the API key is never exposed in HTML.
-    Members only (api_login_required); validates z (0-12) and coordinate ranges.
-    Returns transparent PNG if upstream fails or times out.
-    """
-    if not request.user.is_authenticated:
-        return HttpResponse(status=401)
-
-    # Validate z (0-12 per spec)
-    try:
-        iz, ix, iy = int(z), int(x), int(y)
-    except (ValueError, TypeError):
-        return HttpResponse(status=404)
-
-    if not (0 <= iz <= 12):
-        return HttpResponse(status=404)
-    max_tile = (1 << iz)
-    if not (0 <= ix < max_tile and 0 <= iy < max_tile):
-        return HttpResponse(status=404)
-
-    cache_key = f"owm_temp_tile_{iz}_{ix}_{iy}"
-    cached_tile = cache.get(cache_key)
-    if cached_tile:
-        resp = HttpResponse(cached_tile, content_type='image/png')
-        resp['Cache-Control'] = 'public, max-age=600'
-        return resp
-
-    api_key = OPENWEATHER_API_KEY
-    if not api_key:
-        resp = HttpResponse(_TRANSPARENT_1X1_PNG, content_type='image/png')
-        resp['Cache-Control'] = 'public, max-age=60'
-        return resp
-
-    url = f"https://tile.openweathermap.org/map/temp_new/{iz}/{ix}/{iy}.png?appid={api_key}"
-    try:
-        upstream = requests.get(url, timeout=6)
-        if upstream.ok and upstream.content:
-            tile_bytes = upstream.content
-            cache.set(cache_key, tile_bytes, 600)  # 10 minutes cache
-            resp = HttpResponse(tile_bytes, content_type='image/png')
-            resp['Cache-Control'] = 'public, max-age=600'
-            return resp
-        else:
-            resp = HttpResponse(_TRANSPARENT_1X1_PNG, content_type='image/png')
-            resp['Cache-Control'] = 'public, max-age=60'
-            return resp
-    except Exception:
-        resp = HttpResponse(_TRANSPARENT_1X1_PNG, content_type='image/png')
-        resp['Cache-Control'] = 'public, max-age=60'
-        return resp
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
-#  India Weather Map View  –  GET /api/map/?city=<name>
-# ═══════════════════════════════════════════════════════════════════════════════
 @require_GET
 def weather_map(request):
     """
     GET /api/map/?city=<name>
-    Builds a temperature heat map of India:
-      • Light low-contrast base map (CartoDB Positron)
-      • Smooth temperature gradient overlay (OpenWeatherMap temp_new via proxy)
-      • ~40 temperature badges (semi-transparent round badge + city name)
-      • NO tooltips, NO popups, NO click/hover boxes (interactive=False)
-      • ?city= highlights badge with thicker ring and zooms to zoom 7
-      • Bottom-left glass legend (gradient bar + IST timestamp)
-    Members only: anonymous users get a 401 HTML prompt.
+    Builds an interactive Folium map of India with live weather bubbles on ~15 cities.
+    Caches the combined city data for 10 minutes.
+    If unauthenticated, returns a 401 HTML prompt with a login link.
     """
     if not request.user.is_authenticated:
         next_path = request.get_full_path()
@@ -1039,7 +935,7 @@ def weather_map(request):
     <div class="card">
         <div class="icon">🔒</div>
         <h2>Sign in to view the weather map</h2>
-        <p>Explore live real-time temperature heat maps across 40+ Indian cities on our interactive map.</p>
+        <p>Explore live real-time weather bubbles across 15+ Indian cities on our interactive map.</p>
         <a href="{login_url}" target="_top" class="btn">Sign in to unlock</a>
     </div>
 </body>
@@ -1048,115 +944,163 @@ def weather_map(request):
 
     selected_city = request.GET.get("city", "").strip().lower()
 
-    # 1. Fetch or retrieve from cache (15 min cache; skip failures; never cache empty)
-    weather_list = cache.get("map_weather_v2")
+    # 1. Fetch or retrieve from cache
+    weather_list = cache.get("map_weather")
     if not weather_list:
-        with ThreadPoolExecutor(max_workers=10) as executor:
+        with ThreadPoolExecutor(max_workers=8) as executor:
             results = list(executor.map(_fetch_city_weather, MAP_CITIES.items()))
         weather_list = [r for r in results if r is not None]
         if weather_list:
-            cache.set("map_weather_v2", weather_list, 900)  # 15 minutes cache
+            cache.set("map_weather", weather_list, 600)  # 10 min cache
 
-    # Fallback to empty list if network failed completely so map still loads
-    if weather_list is None:
-        weather_list = []
+    # If no data could be fetched, return friendly 502 HTML
+    if not weather_list:
+        return HttpResponse(
+            """<!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="utf-8">
+                <title>Weather Map Unavailable</title>
+                <style>
+                    body {
+                        background: #111827;
+                        color: #f3f4f6;
+                        font-family: 'Inter', system-ui, sans-serif;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        height: 100vh;
+                        margin: 0;
+                        text-align: center;
+                    }
+                    .box {
+                        background: rgba(255,255,255,0.05);
+                        padding: 32px 40px;
+                        border-radius: 16px;
+                        border: 1px solid rgba(255,255,255,0.1);
+                    }
+                    h2 { margin: 0 0 10px; color: #f97316; font-size: 1.3rem; }
+                    p { margin: 0; color: #9ca3af; font-size: 0.9rem; }
+                </style>
+            </head>
+            <body>
+                <div class="box">
+                    <h2>⚠️ Weather Map Unavailable</h2>
+                    <p>Could not retrieve weather data for Indian cities. Please try again later.</p>
+                </div>
+            </body>
+            </html>""",
+            status=502,
+            content_type="text/html"
+        )
 
-    # 2. Determine center and zoom (if city matches, center & zoom 7)
+    # 2. Determine center and zoom (if city matches, center & zoom 8)
     center = [22.0, 78.9]
     zoom = 5
     selected_match = None
-    if selected_city and weather_list:
+    if selected_city:
         for item in weather_list:
             if item["name"].lower() == selected_city:
                 center = [item["lat"], item["lon"]]
-                zoom = 7
+                zoom = 8
                 selected_match = item
                 break
 
-    # 3. Base Folium Map: CartoDB Positron (light, low-contrast tile)
+    # 3. Base Folium Map using ArcGIS World Topo Map
     india_map = folium.Map(
         location=center,
         zoom_start=zoom,
-        tiles='https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        name='Positron',
-        zoom_control=True,
+        tiles='https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+        attr='Tiles &copy; Esri &mdash; DeLorme, NAVTEQ, TomTom, Intermap, USGS, FAO, NPS, NRCAN, GeoBase, and the GIS User Community'
     )
 
-    # 4. Temperature Gradient Overlay (OWM temp_new via proxy)
-    temp_tile_url = "/api/map/tiles/temp/{z}/{x}/{y}.png"
-    folium.TileLayer(
-        tiles=temp_tile_url,
-        attr='Weather data &copy; <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a>',
-        name='Temperature Gradient',
-        overlay=True,
-        show=True,
-        opacity=0.65,
-        max_native_zoom=12,
-        max_zoom=18,
-    ).add_to(india_map)
-
-    # 5. Temperature Badges Only (NO Tooltip, NO Popup, NO Links, Pointer-events: none)
+    # 4. Add city markers with DivIcon, Tooltip, and Popup
     for item in weather_list:
         name = item["name"]
         lat = item["lat"]
         lon = item["lon"]
         temp = item["temp"]
+        feels_like = item["feels_like"]
+        humidity = item["humidity"]
+        wind = item["wind"]
+        desc = item["description"]
 
+        color = _temp_color(temp)
         escaped_name = html.escape(name)
-        is_selected = selected_match and selected_match["name"].lower() == name.lower()
+        escaped_desc = html.escape(desc)
+        quoted_city = url_quote(name)
 
-        # Reference style: round semi-transparent badge with soft shadow
-        # Selected badge gets thicker orange ring
-        if is_selected:
-            badge_border = "3px solid #f97316"
-            badge_shadow = "0 0 0 3px rgba(249,115,22,0.4), 0 4px 12px rgba(0,0,0,0.5)"
-            badge_scale = "transform: scale(1.15);"
-        else:
-            badge_border = "2px solid rgba(255,255,255,0.65)"
-            badge_shadow = "0 3px 8px rgba(0,0,0,0.35)"
-            badge_scale = ""
+        is_selected = selected_match and selected_match["name"].lower() == name.lower()
+        glow = "box-shadow: 0 0 0 4px #ffffff, 0 0 18px 6px rgba(249,115,22,0.9); transform: scale(1.18);" if is_selected else "box-shadow: 0 3px 10px rgba(0,0,0,0.45);"
 
         icon_html = f"""
         <div style="
+            background-color: {color};
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 13px;
+            font-weight: 700;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            pointer-events: none;
-            user-select: none;
-            cursor: default;
+            justify-content: center;
+            cursor: pointer;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+            transition: transform 0.2s ease;
+            {glow}
         ">
-            <div style="
-                background: rgba(120, 70, 20, 0.75);
-                width: 34px;
-                height: 34px;
-                border-radius: 50%;
-                border: {badge_border};
-                box-shadow: {badge_shadow};
-                color: #ffffff;
-                font-family: 'Inter', -apple-system, system-ui, sans-serif;
-                font-size: 13px;
-                font-weight: 700;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                text-shadow: 0 1px 2px rgba(0,0,0,0.8);
-                {badge_scale}
-            ">
-                {temp}°
+            {temp}°
+        </div>
+        """
+
+        tooltip_html = f"""
+        <div style="
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 10px 14px;
+            min-width: 175px;
+            background: #111827;
+            color: #f3f4f6;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+        ">
+            <div style="font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 4px;">{escaped_name}</div>
+            <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px;">
+                <span style="font-size: 24px; font-weight: 800; color: {color};">{temp}°C</span>
+                <span style="font-size: 12px; color: #9ca3af;">Feels like {feels_like}°C</span>
             </div>
-            <div style="
-                font-family: 'Inter', -apple-system, system-ui, sans-serif;
-                font-size: 11px;
+            <div style="font-size: 13px; color: #e5e7eb; font-weight: 500; margin-bottom: 8px;">{escaped_desc}</div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 6px;">
+                <span>💧 Humidity: <b style="color:#ffffff;">{humidity}%</b></span>
+                <span>💨 Wind: <b style="color:#ffffff;">{wind} km/h</b></span>
+            </div>
+        </div>
+        """
+
+        popup_html = f"""
+        <div style="
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 8px 10px;
+            text-align: center;
+            min-width: 160px;
+        ">
+            <b style="font-size: 16px; color: #111827;">{escaped_name}</b>
+            <div style="margin: 6px 0; font-size: 22px; font-weight: 800; color: {color};">{temp}°C</div>
+            <div style="font-size: 12px; color: #6b7280; margin-bottom: 12px;">{escaped_desc}</div>
+            <a href="/?city={quoted_city}" target="_top" style="
+                display: inline-block;
+                background: #f97316;
+                color: #ffffff;
                 font-weight: 600;
-                color: #ffffff;
-                text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 0 2px #000;
-                margin-top: 2px;
-                white-space: nowrap;
-                letter-spacing: 0.01em;
-            ">
-                {escaped_name}
-            </div>
+                font-size: 12px;
+                text-decoration: none;
+                padding: 7px 14px;
+                border-radius: 6px;
+                box-shadow: 0 2px 6px rgba(249,115,22,0.4);
+            ">Open full forecast &rarr;</a>
         </div>
         """
 
@@ -1164,80 +1108,13 @@ def weather_map(request):
             location=[lat, lon],
             icon=folium.DivIcon(
                 html=icon_html,
-                icon_size=(70, 52),
-                icon_anchor=(35, 17),
+                icon_size=(36, 36),
+                icon_anchor=(18, 18),
             ),
-            interactive=False,
+            tooltip=folium.Tooltip(tooltip_html, sticky=True),
+            popup=folium.Popup(popup_html, max_width=260),
         )
         marker.add_to(india_map)
-
-    # 6. Current timestamp in Asia/Kolkata
-    ist_tz = pytz.timezone("Asia/Kolkata")
-    now_ist = datetime.datetime.now(ist_tz)
-    time_label = f"Last updated {now_ist.strftime('%H:%M')} IST"
-
-    # 7. Bottom-left glass-style temperature gradient legend (pure HTML/CSS, pointer-events: none)
-    legend_html = f"""
-    {{% macro html(this, kwargs) %}}
-    <div id="temp-map-legend" style="
-        position: fixed;
-        bottom: 24px;
-        left: 20px;
-        z-index: 1000;
-        background: rgba(15, 23, 42, 0.82);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 12px;
-        padding: 10px 14px;
-        color: #f1f5f9;
-        font-family: 'Inter', -apple-system, system-ui, sans-serif;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-        pointer-events: none;
-        user-select: none;
-        min-width: 210px;
-    ">
-        <div style="font-size: 11px; font-weight: 700; color: #ffffff; margin-bottom: 6px; letter-spacing: 0.02em;">
-            Temperature Heat Map (°C)
-        </div>
-        <div style="
-            width: 100%;
-            height: 10px;
-            border-radius: 5px;
-            background: linear-gradient(to right, #00ffff, #00ff00, #ffff00, #ff7f00, #ff0000);
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
-            margin-bottom: 5px;
-        "></div>
-        <div style="
-            display: flex;
-            justify-content: space-between;
-            font-size: 10px;
-            font-weight: 600;
-            color: #cbd5e1;
-        ">
-            <span>10°</span>
-            <span>20°</span>
-            <span>30°</span>
-            <span>40°C</span>
-        </div>
-        <div style="font-size: 9px; color: #94a3b8; margin-top: 6px; text-align: right;">
-            {time_label}
-        </div>
-    </div>
-    <style>
-        /* Disable mouse pointer changes on markers */
-        .leaflet-marker-icon {{ cursor: default !important; pointer-events: none !important; }}
-        .leaflet-interactive {{ cursor: default !important; }}
-    </style>
-    {{% endmacro %}}
-    """
-
-    class HeatMapLegend(MacroElement):
-        def __init__(self, template_str):
-            super().__init__()
-            self._template = Template(template_str)
-
-    india_map.get_root().add_child(HeatMapLegend(legend_html))
 
     rendered_html = india_map.get_root().render()
     return HttpResponse(rendered_html, content_type="text/html")

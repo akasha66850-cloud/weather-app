@@ -282,35 +282,23 @@ After deployment, check `https://<service-name>.onrender.com/healthz/` for a JSO
 
 ---
 
-## 🗺️ Interactive India Temperature Heat Map (Folium)
+## 🗺️ Interactive India Weather Map (Folium)
 
-The application includes an interactive live temperature heat map of India powered by **Folium**, **CartoDB Positron** tiles, and **OpenWeatherMap temperature gradient overlay tiles**.
+The application includes an interactive live weather map of India powered by **Folium** and **Esri ArcGIS World Topographic** tiles.
 
 ### Key Capabilities:
-- **~40 Major Indian Cities Covered**: Delhi, Mumbai, Chennai, Kolkata, Bengaluru, Hyderabad, Ahmedabad, Pune, Jaipur, Lucknow, Coimbatore, Kochi, Bhopal, Guwahati, Chandigarh, Srinagar, Shimla, Dehradun, Amritsar, Varanasi, Patna, Ranchi, Bhubaneswar, Raipur, Nagpur, Indore, Surat, Goa, Visakhapatnam, Vijayawada, Madurai, Tiruchirappalli, Thiruvananthapuram, Mangalore, Agartala, Shillong, Imphal, Aizawl, Kohima, and Gangtok.
-- **Parallel Fetching**: Weather data across cities is gathered concurrently using Python's `ThreadPoolExecutor(max_workers=10)` with graceful skipping of network failures.
-- **15-Minute In-Memory Cache**: The combined weather dataset is cached using Django's cache (`map_weather_v2`), speeding up subsequent loads.
-- **Clean Temperature Badges (`folium.DivIcon`)**: 34 px circular badges (semi-transparent brown `rgba(120,70,20,0.75)` with `2px rgba(255,255,255,0.65)` border, soft drop-shadow, bold 13px white text) displaying current temperature with degree sign. A small white city name label is positioned below the badge.
-- **Pure Visual Display (NO Tooltips or Popups)**: Markers are non-interactive (`pointer-events: none; interactive=False`) with no tooltips, popups, or hover boxes.
-- **City Highlighting (`?city=<name>`)**: When searching a city or clicking an associated action, the map centers on that city at **zoom 7** and highlights its badge with a thicker orange ring.
-- **Light Low-Contrast Base Map**: Uses CartoDB Positron tiles so the color gradient and temperature badges stand out clearly.
-- **Temperature Gradient Overlay**: Uses OpenWeatherMap `temp_new` tiles with opacity 0.65 to display a smooth green -> yellow -> orange -> red temperature gradient across the sub-continent.
+- **15 Major Indian Cities Covered**: Delhi, Mumbai, Chennai, Kolkata, Bengaluru, Hyderabad, Ahmedabad, Pune, Jaipur, Lucknow, Coimbatore, Kochi, Bhopal, Guwahati, and Chandigarh.
+- **Parallel Fetching**: Weather data for all 15 cities is gathered concurrently using Python's `ThreadPoolExecutor(max_workers=8)` so the map renders in ~1.5 seconds.
+- **10-Minute In-Memory Cache**: The combined weather dataset is cached using Django's `LocMemCache` (`map_weather`), speeding up subsequent loads to < 0.04 seconds.
+- **Dynamic Temperature Bubbles (`folium.DivIcon`)**: 36 px circular badges color-coded by temperature:
+  - 🔴 **Red (`#dc2626`)**: $\ge 38^\circ\text{C}$ (extreme heat)
+  - 🟠 **Orange (`#f97316`)**: $\ge 30^\circ\text{C}$ (warm)
+  - 🟡 **Yellow (`#eab308`)**: $\ge 22^\circ\text{C}$ (mild)
+  - 🔵 **Blue (`#3b82f6`)**: $< 22^\circ\text{C}$ (cool)
+- **Sticky Hover Tooltips (`folium.Tooltip`)**: Hovering over any bubble reveals city name, large colored temperature, feels-like, weather condition description, humidity %, and wind speed (km/h).
+- **Click Popups (`folium.Popup`)**: Clicking a bubble displays an interactive card with a button **"Open full forecast &rarr;"** linking to `/?city=<name>` with `target="_top"`, reloading the main app to that city.
+- **City Highlighting (`?city=<name>`)**: When passing a city parameter, the map automatically centers on that city at **zoom 8** with an amber halo glow.
 - **Glassmorphism Modal & Lazy Loading**: Opened via the **"🗺️ India Weather Map"** button. The iframe source is lazy-loaded on the first click and reloaded only if the active city has changed. Supports `Esc` key dismissal, backdrop click, and full-screen mobile responsiveness.
-
-### 🔒 OWM Temperature Tile Proxy (`GET /api/map/tiles/temp/<z>/<x>/<y>.png`)
-
-OpenWeatherMap temperature gradient tiles are **proxied server-side** so the API key is never exposed in the browser HTML:
-- Requires authentication (HTTP 401 for anonymous users)
-- Validates zoom level `z` in range [0, 12] and coordinates `x`/`y` within [0, 2^z)
-- Caches each tile in memory for 10 minutes
-- Sets `Cache-Control: public, max-age=600`
-- Falls back to a 1x1 transparent PNG if upstream fails or times out so the map never breaks
-
-### Temperature Gradient Legend (bottom-left glass card)
-
-- Horizontal color gradient bar (cyan/green -> yellow -> orange -> red) with milestone marks for 10 C, 20 C, 30 C, 40 C.
-- Live timestamp indicator: "Last updated HH:MM IST".
-- Attribution: Weather data (c) OpenWeatherMap.
 
 ---
 
@@ -323,9 +311,9 @@ Subscribers can sign up for morning daily forecasts and severe weather warnings 
 #### 1. Severe Weather Alert Checker (`check_weather_alerts`)
 Monitors verified subscribers with alerts enabled. Scans the upcoming 6-hour forecast window for:
 - Thunderstorms (OWM weather IDs 200–232)
-- Rain probability >= 70% or volume >= 7 mm
-- Extreme temperature (>= 40 C or <= 5 C)
-- High wind speed (>= 50 km/h)
+- Rain probability $\ge 70\%$ or volume $\ge 7\,\text{mm}$
+- Extreme temperature ($\ge 40^\circ\text{C}$ or $\le 5^\circ\text{C}$)
+- High wind speed ($\ge 50\,\text{km/h}$)
 - Extreme weather / tornado / squall codes (771, 781, 600–622)
 
 Includes a **6-hour deduplication cooldown** using `last_alert_key` and `last_alert_at`.
@@ -492,17 +480,14 @@ python manage.py test accounts --verbosity=2
 | **weatherapp** | `PredictRainTests` | 3 | Returns `'Yes'/'No'`, confidence 0–100, exception → `None` |
 | **weatherapp** | `WeatherApiKeysTests` | 7 | JSON keys `rain_result`, `rain_confidence`, `ml_available` present; 400 on missing city; anonymous vs authenticated feature gating |
 | **weatherapp** | `HealthzEndpointTests` | 1 | `/healthz/` returns HTTP 200 JSON `{"status": "ok"}` without calling external APIs |
-| **weatherapp** | `RainViewerFrameTests` | 4 | Parses latest_path/host, builds correct tile URL, returns error gracefully when unreachable, caches after first call |
-| **weatherapp** | `WeatherMapViewTests` | 7 | 200 for auth user, 401 for anonymous, renders when RainViewer fails, no API key in HTML, layer_control present, city markers present, animation JS present, legend present |
-| **weatherapp** | `OWMTileProxyTests` | 8 | 401 for anonymous, 404 for bad layer, all 5 layers accepted, valid tile returns PNG, API key not in response body, z/x/y range validation |
-| **Total** | **61 Tests** | **61** | **100% Pass Rate in ~9 seconds** |
+| **Total** | **38 Tests** | **38** | **100% Pass Rate in ~7 seconds** |
 
 ### Manual Verification
 
 1. **Test Weather Search & Autocomplete:**
    Type `Mumbai` or `London` into the search bar. Autocomplete suggestions will appear; selecting one loads the weather and city background photograph instantly without reloading the page.
-2. **Test India Temperature Heat Map:**
-   Click **"🗺️ India Weather Map"** under the search bar. The modal opens showing ~40 city temperature badges on a light CartoDB Positron base map overlaid with a smooth OpenWeatherMap temperature gradient. Badges show rounded temperatures and city labels with no hover or click boxes. Notice the bottom-left color gradient legend (10° to 40°C) and timestamp.
+2. **Test India Weather Map:**
+   Click **"🗺️ India Weather Map"** under the search bar. The modal opens showing 15 city temperature bubbles on the ArcGIS topographic map. Hover to see stats, click to open the forecast.
 3. **Test °C / °F Unit Toggle:**
    Click **°F**; observe current temperature, feels-like, min/max, and chart y-axis values convert instantly without re-fetching API data.
 4. **Test Favourites:**
