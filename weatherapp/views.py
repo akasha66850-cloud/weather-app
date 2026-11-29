@@ -828,10 +828,12 @@ def sms_unsubscribe(request):
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-#  INTERACTIVE INDIA WEATHER MAP (Folium)
+#  INTERACTIVE INDIA WEATHER MAP (Folium Temperature Heat Map)
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# Expanded to ~40 major Indian cities across all states and regions
 MAP_CITIES = {
+    # Existing 15
     "Delhi": (28.6139, 77.2090),
     "Mumbai": (19.0760, 72.8777),
     "Chennai": (13.0827, 80.2707),
@@ -847,6 +849,33 @@ MAP_CITIES = {
     "Bhopal": (23.2599, 77.4126),
     "Guwahati": (26.1445, 91.7362),
     "Chandigarh": (30.7333, 76.7794),
+
+    # Additional ~25 major cities across all states/regions
+    "Srinagar": (34.0837, 74.7973),
+    "Shimla": (31.1048, 77.1734),
+    "Dehradun": (30.3165, 78.0322),
+    "Amritsar": (31.6340, 74.8723),
+    "Varanasi": (25.3176, 82.9739),
+    "Patna": (25.6127, 85.1589),
+    "Ranchi": (23.3441, 85.3096),
+    "Bhubaneswar": (20.2961, 85.8245),
+    "Raipur": (21.2514, 81.6296),
+    "Nagpur": (21.1458, 79.0882),
+    "Indore": (22.7196, 75.8577),
+    "Surat": (21.1702, 72.8311),
+    "Goa": (15.2993, 74.1240),
+    "Visakhapatnam": (17.6868, 83.2185),
+    "Vijayawada": (16.5062, 80.6480),
+    "Madurai": (9.9252, 78.1198),
+    "Tiruchirappalli": (10.7905, 78.7047),
+    "Thiruvananthapuram": (8.5241, 76.9366),
+    "Mangalore": (12.9141, 74.8560),
+    "Agartala": (23.8315, 91.2868),
+    "Shillong": (25.5788, 91.8933),
+    "Imphal": (24.8170, 93.9368),
+    "Aizawl": (23.7271, 92.7176),
+    "Kohima": (25.6751, 94.1086),
+    "Gangtok": (27.3389, 88.6065),
 }
 
 
@@ -892,105 +921,39 @@ def _fetch_city_weather(item):
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-#  RainViewer radar helper
+#  OWM Temperature Map-Tile Proxy  –  GET /api/map/tiles/temp/<z>/<x>/<y>.png
 # ═══════════════════════════════════════════════════════════════════════════════
-_RV_API = "https://api.rainviewer.com/public/weather-maps.json"
-_RV_CACHE_KEY = "rainviewer_frames"
-_RV_CACHE_TTL = 300          # 5 minutes
-_RV_MAX_NATIVE_ZOOM = 7      # hard cap per RainViewer public API docs
-_RV_COLOR = 2                # meteorological palette (green→yellow→red)
-_RV_OPTS = "1_1"             # smooth=1, snow=1
-
-
-def _fetch_rainviewer_frames():
-    """
-    Fetch RainViewer weather-maps.json and return a dict:
-      {
-        'host': 'https://tilecache.rainviewer.com',
-        'frames': [{'time': 1710000000, 'path': '/v2/radar/1710000000'}, ...],
-        'latest_path': '/v2/radar/...',
-        'latest_time': 1710000000,
-        'error': None,   # or error string
-      }
-    Results are cached for 5 minutes.  Never raises.
-    """
-    cached = cache.get(_RV_CACHE_KEY)
-    if cached:
-        return cached
-
-    result = {
-        'host': 'https://tilecache.rainviewer.com',
-        'frames': [],
-        'latest_path': None,
-        'latest_time': None,
-        'error': None,
-    }
-    try:
-        resp = requests.get(_RV_API, timeout=6)
-        resp.raise_for_status()
-        data = resp.json()
-        result['host'] = data.get('host', 'https://tilecache.rainviewer.com')
-        past = data.get('radar', {}).get('past', [])
-        if past:
-            result['frames'] = past
-            latest = past[-1]
-            result['latest_path'] = latest['path']
-            result['latest_time'] = latest['time']
-    except Exception as exc:
-        logger.warning("RainViewer fetch failed: %s", exc)
-        result['error'] = str(exc)
-
-    if result['frames']:
-        cache.set(_RV_CACHE_KEY, result, _RV_CACHE_TTL)
-    return result
-
-
-def _rv_tile_url(host, path):
-    """Build a RainViewer XYZ tile URL for the given frame."""
-    return f"{host}{path}/256/{{z}}/{{x}}/{{y}}/{_RV_COLOR}/{_RV_OPTS}.png"
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
-#  OWM map-tile proxy  –  GET /api/map/tiles/<layer>/<z>/<x>/<y>.png
-# ═══════════════════════════════════════════════════════════════════════════════
-_OWM_ALLOWED_LAYERS = frozenset([
-    'precipitation_new', 'clouds_new', 'wind_new', 'temp_new', 'pressure_new',
-])
-_OWM_TILE_BASE = "https://tile.openweathermap.org/map"
-_OWM_TILE_CACHE_TTL = 600    # 10 minutes
+# Minimal 1x1 transparent PNG fallback byte string
+_TRANSPARENT_1X1_PNG = (
+    b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+    b'\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\rIDATx\x9cc`\x00\x00\x00'
+    b'\x02\x00\x01H\xaf\xa4q\x00\x00\x00\x00IEND\xaeB`\x82'
+)
 
 
 @require_GET
-def owm_tile_proxy(request, layer, z, x, y):
+def owm_temp_tile_proxy(request, z, x, y):
     """
-    Proxy OWM map tiles server-side so the API key is never exposed in HTML.
-    Members only; validates layer name and coordinate ranges.
+    Proxy OWM temp_new map tiles server-side so the API key is never exposed in HTML.
+    Members only (api_login_required); validates z (0-12) and coordinate ranges.
+    Returns transparent PNG if upstream fails or times out.
     """
-    from accounts.security import api_login_required as _lrq
     if not request.user.is_authenticated:
         return HttpResponse(status=401)
 
-    # Validate layer
-    if layer not in _OWM_ALLOWED_LAYERS:
-        return HttpResponse(status=404)
-
-    # Validate z / x / y as integers in sane ranges
+    # Validate z (0-12 per spec)
     try:
         iz, ix, iy = int(z), int(x), int(y)
     except (ValueError, TypeError):
         return HttpResponse(status=404)
-    if not (0 <= iz <= 18):
+
+    if not (0 <= iz <= 12):
         return HttpResponse(status=404)
-    max_tile = (1 << iz)          # 2**z tiles per axis
+    max_tile = (1 << iz)
     if not (0 <= ix < max_tile and 0 <= iy < max_tile):
         return HttpResponse(status=404)
 
-    # Rate limit: 600 tiles per 10 min per user (generous for a map)
-    from accounts.security import check_rate_limit
-    if not check_rate_limit(request, f'owm_tile_{layer}', limit=600, timeout_seconds=600):
-        return HttpResponse(status=429)
-
-    cache_key = f"owm_tile_{layer}_{iz}_{ix}_{iy}"
+    cache_key = f"owm_temp_tile_{iz}_{ix}_{iy}"
     cached_tile = cache.get(cache_key)
     if cached_tile:
         resp = HttpResponse(cached_tile, content_type='image/png')
@@ -999,37 +962,44 @@ def owm_tile_proxy(request, layer, z, x, y):
 
     api_key = OPENWEATHER_API_KEY
     if not api_key:
-        return HttpResponse(status=503)
-
-    url = f"{_OWM_TILE_BASE}/{layer}/{iz}/{ix}/{iy}.png?appid={api_key}"
-    try:
-        upstream = requests.get(url, timeout=8)
-        if not upstream.ok:
-            return HttpResponse(status=upstream.status_code)
-        tile_bytes = upstream.content
-        cache.set(cache_key, tile_bytes, _OWM_TILE_CACHE_TTL)
-        resp = HttpResponse(tile_bytes, content_type='image/png')
-        resp['Cache-Control'] = 'public, max-age=600'
+        resp = HttpResponse(_TRANSPARENT_1X1_PNG, content_type='image/png')
+        resp['Cache-Control'] = 'public, max-age=60'
         return resp
-    except requests.Timeout:
-        return HttpResponse(status=504)
+
+    url = f"https://tile.openweathermap.org/map/temp_new/{iz}/{ix}/{iy}.png?appid={api_key}"
+    try:
+        upstream = requests.get(url, timeout=6)
+        if upstream.ok and upstream.content:
+            tile_bytes = upstream.content
+            cache.set(cache_key, tile_bytes, 600)  # 10 minutes cache
+            resp = HttpResponse(tile_bytes, content_type='image/png')
+            resp['Cache-Control'] = 'public, max-age=600'
+            return resp
+        else:
+            resp = HttpResponse(_TRANSPARENT_1X1_PNG, content_type='image/png')
+            resp['Cache-Control'] = 'public, max-age=60'
+            return resp
     except Exception:
-        return HttpResponse(status=502)
+        resp = HttpResponse(_TRANSPARENT_1X1_PNG, content_type='image/png')
+        resp['Cache-Control'] = 'public, max-age=60'
+        return resp
 
 
+# ═══════════════════════════════════════════════════════════════════════════════
+#  India Weather Map View  –  GET /api/map/?city=<name>
+# ═══════════════════════════════════════════════════════════════════════════════
 @require_GET
 def weather_map(request):
     """
     GET /api/map/?city=<name>
-    Builds an interactive Folium map of India with:
-      • Live weather bubbles on 15 cities (colour-coded temperature)
-      • RainViewer radar overlay (animated, past 2 h, 10-min steps)
-      • OWM overlay tiles (precipitation, clouds, wind, temp) via proxy
-      • Play/Pause animation control (bottom-left glass card)
-      • Colour legend (bottom-right glass card)
-      • LayerControl so users can toggle layers
+    Builds a temperature heat map of India:
+      • Light low-contrast base map (CartoDB Positron)
+      • Smooth temperature gradient overlay (OpenWeatherMap temp_new via proxy)
+      • ~40 temperature badges (semi-transparent round badge + city name)
+      • NO tooltips, NO popups, NO click/hover boxes (interactive=False)
+      • ?city= highlights badge with thicker ring and zooms to zoom 7
+      • Bottom-left glass legend (gradient bar + IST timestamp)
     Members only: anonymous users get a 401 HTML prompt.
-    City weather cached 10 min; RainViewer frames cached 5 min.
     """
     if not request.user.is_authenticated:
         next_path = request.get_full_path()
@@ -1069,7 +1039,7 @@ def weather_map(request):
     <div class="card">
         <div class="icon">🔒</div>
         <h2>Sign in to view the weather map</h2>
-        <p>Explore live real-time weather bubbles across 15+ Indian cities on our interactive map.</p>
+        <p>Explore live real-time temperature heat maps across 40+ Indian cities on our interactive map.</p>
         <a href="{login_url}" target="_top" class="btn">Sign in to unlock</a>
     </div>
 </body>
@@ -1078,220 +1048,115 @@ def weather_map(request):
 
     selected_city = request.GET.get("city", "").strip().lower()
 
-    # 1. Fetch or retrieve city weather from cache
-    weather_list = cache.get("map_weather")
+    # 1. Fetch or retrieve from cache (15 min cache; skip failures; never cache empty)
+    weather_list = cache.get("map_weather_v2")
     if not weather_list:
-        with ThreadPoolExecutor(max_workers=8) as executor:
+        with ThreadPoolExecutor(max_workers=10) as executor:
             results = list(executor.map(_fetch_city_weather, MAP_CITIES.items()))
         weather_list = [r for r in results if r is not None]
         if weather_list:
-            cache.set("map_weather", weather_list, 600)  # 10 min cache
+            cache.set("map_weather_v2", weather_list, 900)  # 15 minutes cache
 
-    # If no city data could be fetched, return friendly 502 HTML
-    if not weather_list:
-        return HttpResponse(
-            """<!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <meta charset="utf-8">
-                <title>Weather Map Unavailable</title>
-                <style>
-                    body {
-                        background: #111827;
-                        color: #f3f4f6;
-                        font-family: 'Inter', system-ui, sans-serif;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        height: 100vh;
-                        margin: 0;
-                        text-align: center;
-                    }
-                    .box {
-                        background: rgba(255,255,255,0.05);
-                        padding: 32px 40px;
-                        border-radius: 16px;
-                        border: 1px solid rgba(255,255,255,0.1);
-                    }
-                    h2 { margin: 0 0 10px; color: #f97316; font-size: 1.3rem; }
-                    p { margin: 0; color: #9ca3af; font-size: 0.9rem; }
-                </style>
-            </head>
-            <body>
-                <div class="box">
-                    <h2>⚠️ Weather Map Unavailable</h2>
-                    <p>Could not retrieve weather data for Indian cities. Please try again later.</p>
-                </div>
-            </body>
-            </html>""",
-            status=502,
-            content_type="text/html"
-        )
+    # Fallback to empty list if network failed completely so map still loads
+    if weather_list is None:
+        weather_list = []
 
-    # 2. Fetch RainViewer frames (cached 5 min, never crashes)
-    rv = _fetch_rainviewer_frames()
-    rv_host = rv['host']
-    rv_frames = rv['frames']        # list of {time, path}
-    rv_latest_path = rv['latest_path']
-    rv_latest_time = rv['latest_time']
-    rv_error = rv['error']
-    radar_available = bool(rv_latest_path and rv_frames)
-
-    # Build IST timestamp label
-    rv_time_label = "Radar N/A"
-    if rv_latest_time:
-        try:
-            ist = pytz.timezone("Asia/Kolkata")
-            dt_utc = datetime.datetime.utcfromtimestamp(rv_latest_time).replace(tzinfo=pytz.utc)
-            dt_ist = dt_utc.astimezone(ist)
-            rv_time_label = f"Last updated {dt_ist.strftime('%H:%M')} IST"
-        except Exception:
-            rv_time_label = "Radar data loaded"
-
-    # 3. Determine map center and zoom
+    # 2. Determine center and zoom (if city matches, center & zoom 7)
     center = [22.0, 78.9]
     zoom = 5
     selected_match = None
-    if selected_city:
+    if selected_city and weather_list:
         for item in weather_list:
             if item["name"].lower() == selected_city:
                 center = [item["lat"], item["lon"]]
-                zoom = 8
+                zoom = 7
                 selected_match = item
                 break
 
-    # 4. Base Folium Map (Esri World Topo)
+    # 3. Base Folium Map: CartoDB Positron (light, low-contrast tile)
     india_map = folium.Map(
         location=center,
         zoom_start=zoom,
-        tiles='https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-        attr='Tiles &copy; Esri &mdash; DeLorme, NAVTEQ, TomTom, Intermap, USGS, FAO, NPS, NRCAN, GeoBase, and the GIS User Community',
-        name='Topo Map',
+        tiles='https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+        attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        name='Positron',
+        zoom_control=True,
     )
 
-    # 5. RainViewer radar layer (most recent frame, shown by default)
-    if radar_available:
-        latest_tile_url = _rv_tile_url(rv_host, rv_latest_path)
-        folium.TileLayer(
-            tiles=latest_tile_url,
-            attr='Weather data by <a href="https://rainviewer.com" target="_blank">RainViewer</a>',
-            name='Rain Radar',
-            overlay=True,
-            control=True,
-            show=True,
-            opacity=0.7,
-            max_native_zoom=_RV_MAX_NATIVE_ZOOM,
-            max_zoom=18,
-        ).add_to(india_map)
+    # 4. Temperature Gradient Overlay (OWM temp_new via proxy)
+    temp_tile_url = "/api/map/tiles/temp/{z}/{x}/{y}.png"
+    folium.TileLayer(
+        tiles=temp_tile_url,
+        attr='Weather data &copy; <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a>',
+        name='Temperature Gradient',
+        overlay=True,
+        show=True,
+        opacity=0.65,
+        max_native_zoom=12,
+        max_zoom=18,
+    ).add_to(india_map)
 
-    # 6. OWM overlay layers (proxied – API key never in HTML)
-    owm_layers = [
-        ('precipitation_new', 'Precipitation (OWM)', True),
-        ('clouds_new',        'Clouds (OWM)',        False),
-        ('wind_new',          'Wind (OWM)',           False),
-        ('temp_new',          'Temperature (OWM)',    False),
-    ]
-    for owm_layer_id, owm_name, owm_show in owm_layers:
-        proxy_url = f"/api/map/tiles/{owm_layer_id}/{{z}}/{{x}}/{{y}}.png"
-        folium.TileLayer(
-            tiles=proxy_url,
-            attr='Weather layers &copy; <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a>',
-            name=owm_name,
-            overlay=True,
-            control=True,
-            show=False,
-            opacity=0.65,
-            max_native_zoom=18,
-            max_zoom=18,
-        ).add_to(india_map)
-
-    # 7. Add city markers (DivIcon, Tooltip, Popup) — same as before
+    # 5. Temperature Badges Only (NO Tooltip, NO Popup, NO Links, Pointer-events: none)
     for item in weather_list:
         name = item["name"]
         lat = item["lat"]
         lon = item["lon"]
         temp = item["temp"]
-        feels_like = item["feels_like"]
-        humidity = item["humidity"]
-        wind = item["wind"]
-        desc = item["description"]
 
-        color = _temp_color(temp)
         escaped_name = html.escape(name)
-        escaped_desc = html.escape(desc)
-        quoted_city = url_quote(name)
-
         is_selected = selected_match and selected_match["name"].lower() == name.lower()
-        glow = "box-shadow: 0 0 0 4px #ffffff, 0 0 18px 6px rgba(249,115,22,0.9); transform: scale(1.18);" if is_selected else "box-shadow: 0 3px 10px rgba(0,0,0,0.45);"
+
+        # Reference style: round semi-transparent badge with soft shadow
+        # Selected badge gets thicker orange ring
+        if is_selected:
+            badge_border = "3px solid #f97316"
+            badge_shadow = "0 0 0 3px rgba(249,115,22,0.4), 0 4px 12px rgba(0,0,0,0.5)"
+            badge_scale = "transform: scale(1.15);"
+        else:
+            badge_border = "2px solid rgba(255,255,255,0.65)"
+            badge_shadow = "0 3px 8px rgba(0,0,0,0.35)"
+            badge_scale = ""
 
         icon_html = f"""
         <div style="
-            background-color: {color};
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 2px solid #ffffff;
-            color: #ffffff;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            font-size: 13px;
-            font-weight: 700;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
-            transition: transform 0.2s ease;
-            {glow}
+            pointer-events: none;
+            user-select: none;
+            cursor: default;
         ">
-            {temp}°
-        </div>
-        """
-
-        tooltip_html = f"""
-        <div style="
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            padding: 10px 14px;
-            min-width: 175px;
-            background: #111827;
-            color: #f3f4f6;
-            border-radius: 10px;
-            box-shadow: 0 12px 28px rgba(0,0,0,0.6);
-            border: 1px solid rgba(255,255,255,0.15);
-        ">
-            <div style="font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 4px;">{escaped_name}</div>
-            <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px;">
-                <span style="font-size: 24px; font-weight: 800; color: {color};">{temp}°C</span>
-                <span style="font-size: 12px; color: #9ca3af;">Feels like {feels_like}°C</span>
-            </div>
-            <div style="font-size: 13px; color: #e5e7eb; font-weight: 500; margin-bottom: 8px;">{escaped_desc}</div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 6px;">
-                <span>💧 Humidity: <b style="color:#ffffff;">{humidity}%</b></span>
-                <span>💨 Wind: <b style="color:#ffffff;">{wind} km/h</b></span>
-            </div>
-        </div>
-        """
-
-        popup_html = f"""
-        <div style="
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            padding: 8px 10px;
-            text-align: center;
-            min-width: 160px;
-        ">
-            <b style="font-size: 16px; color: #111827;">{escaped_name}</b>
-            <div style="margin: 6px 0; font-size: 22px; font-weight: 800; color: {color};">{temp}°C</div>
-            <div style="font-size: 12px; color: #6b7280; margin-bottom: 12px;">{escaped_desc}</div>
-            <a href="/?city={quoted_city}" target="_top" style="
-                display: inline-block;
-                background: #f97316;
+            <div style="
+                background: rgba(120, 70, 20, 0.75);
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                border: {badge_border};
+                box-shadow: {badge_shadow};
                 color: #ffffff;
+                font-family: 'Inter', -apple-system, system-ui, sans-serif;
+                font-size: 13px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+                {badge_scale}
+            ">
+                {temp}°
+            </div>
+            <div style="
+                font-family: 'Inter', -apple-system, system-ui, sans-serif;
+                font-size: 11px;
                 font-weight: 600;
-                font-size: 12px;
-                text-decoration: none;
-                padding: 7px 14px;
-                border-radius: 6px;
-                box-shadow: 0 2px 6px rgba(249,115,22,0.4);
-            ">Open full forecast &rarr;</a>
+                color: #ffffff;
+                text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 0 2px #000;
+                margin-top: 2px;
+                white-space: nowrap;
+                letter-spacing: 0.01em;
+            ">
+                {escaped_name}
+            </div>
         </div>
         """
 
@@ -1299,245 +1164,80 @@ def weather_map(request):
             location=[lat, lon],
             icon=folium.DivIcon(
                 html=icon_html,
-                icon_size=(36, 36),
-                icon_anchor=(18, 18),
+                icon_size=(70, 52),
+                icon_anchor=(35, 17),
             ),
-            tooltip=folium.Tooltip(tooltip_html, sticky=True),
-            popup=folium.Popup(popup_html, max_width=260),
+            interactive=False,
         )
         marker.add_to(india_map)
 
-    # 8. LayerControl (collapsed=False so user sees all layer options)
-    folium.LayerControl(collapsed=False).add_to(india_map)
-
-    # 9. Inject animation control + legend via MacroElement
-    # Build JS arrays for frame URLs and timestamps (IST)
+    # 6. Current timestamp in Asia/Kolkata
     ist_tz = pytz.timezone("Asia/Kolkata")
-    frame_urls_js = "[]"
-    frame_times_js = "[]"
-    if radar_available:
-        url_list = [_rv_tile_url(rv_host, f['path']) for f in rv_frames]
-        time_list = []
-        for f in rv_frames:
-            try:
-                dt_utc = datetime.datetime.utcfromtimestamp(f['time']).replace(tzinfo=pytz.utc)
-                dt_ist = dt_utc.astimezone(ist_tz)
-                time_list.append(dt_ist.strftime('%H:%M IST'))
-            except Exception:
-                time_list.append('--:-- IST')
-        frame_urls_js = json.dumps(url_list)
-        frame_times_js = json.dumps(time_list)
+    now_ist = datetime.datetime.now(ist_tz)
+    time_label = f"Last updated {now_ist.strftime('%H:%M')} IST"
 
-    radar_notice = ""
-    if not radar_available:
-        radar_notice = "⚠️ Radar temporarily unavailable"
-
-    animation_macro_html = f"""
-    {{% macro script(this, kwargs) %}}
-    (function() {{
-        // ── Radar animation state ──────────────────────────────────────────
-        var frameUrls  = {frame_urls_js};
-        var frameTimes = {frame_times_js};
-        var radarAvailable = frameUrls.length > 0;
-        var currentFrame = frameUrls.length > 0 ? frameUrls.length - 1 : 0;
-        var playing = false;
-        var speed   = 600;   // ms per frame
-        var timer   = null;
-        var radarLayer = null;
-
-        // Find the Rain Radar tile layer Leaflet object
-        var map = window._leaflet_map || null;
-        // Leaflet stores it on the map as _layers
-        function findRadarLayer() {{
-            if (!map) return null;
-            var found = null;
-            map.eachLayer(function(l) {{
-                if (l.options && l.options.name === 'Rain Radar') found = l;
-            }});
-            return found;
-        }}
-
-        // Wait for Leaflet map to be ready
-        var readyAttempts = 0;
-        function waitForMap() {{
-            var mapDiv = document.querySelector('.folium-map');
-            if (!mapDiv) {{ if (++readyAttempts < 30) setTimeout(waitForMap, 200); return; }}
-            // Get the Leaflet map object from the div's _leaflet_id
-            var maps = [];
-            for (var key in window) {{
-                try {{
-                    if (window[key] && window[key]._containerId !== undefined) maps.push(window[key]);
-                }} catch(e) {{}}
-            }}
-            // Try global map variable set by Folium (usually window.map or window.map_<id>)
-            for (var k in window) {{
-                if (k.startsWith('map_') && window[k] && window[k].eachLayer) {{
-                    map = window[k]; break;
-                }}
-            }}
-            if (!map && window.map && window.map.eachLayer) map = window.map;
-            if (map) {{
-                radarLayer = findRadarLayer();
-                buildControls();
-            }} else if (++readyAttempts < 30) {{
-                setTimeout(waitForMap, 200);
-            }}
-        }}
-        setTimeout(waitForMap, 300);
-
-        function setFrame(idx) {{
-            if (!radarAvailable || !radarLayer) return;
-            currentFrame = idx;
-            var url = frameUrls[idx];
-            radarLayer.setUrl(url);
-            var lbl = document.getElementById('rv-time-label');
-            if (lbl) lbl.textContent = frameTimes[idx] || '';
-            var slider = document.getElementById('rv-slider');
-            if (slider) slider.value = idx;
-        }}
-
-        function nextFrame() {{
-            if (!radarAvailable) return;
-            var next = (currentFrame + 1) % frameUrls.length;
-            setFrame(next);
-        }}
-
-        function togglePlay() {{
-            if (!radarAvailable) return;
-            playing = !playing;
-            var btn = document.getElementById('rv-play-btn');
-            if (playing) {{
-                btn.textContent = '⏸';
-                btn.title = 'Pause animation';
-                timer = setInterval(nextFrame, speed);
-            }} else {{
-                btn.textContent = '▶';
-                btn.title = 'Play animation';
-                clearInterval(timer);
-            }}
-        }}
-
-        function buildControls() {{
-            // ── Animation control (bottom-left) ──────────────────────────
-            var ctrl = document.createElement('div');
-            ctrl.id = 'rv-anim-ctrl';
-            ctrl.style.cssText = [
-                'position:fixed',
-                'bottom:28px',
-                'left:14px',
-                'z-index:1200',
-                'background:rgba(15,23,42,0.82)',
-                'backdrop-filter:blur(12px)',
-                '-webkit-backdrop-filter:blur(12px)',
-                'border:1px solid rgba(255,255,255,0.14)',
-                'border-radius:14px',
-                'padding:10px 14px',
-                'display:flex',
-                'flex-direction:column',
-                'gap:6px',
-                'min-width:200px',
-                'max-width:260px',
-                'box-shadow:0 4px 20px rgba(0,0,0,0.5)',
-                'font-family:Inter,system-ui,sans-serif',
-            ].join(';');
-
-            var radarNotice = {json.dumps(radar_notice)};
-            if (radarNotice) {{
-                ctrl.innerHTML = '<div style="font-size:12px;color:#fbbf24;text-align:center;">' + radarNotice + '</div>';
-            }} else {{
-                var row1 = '<div style="display:flex;align-items:center;gap:8px;">' +
-                    '<button id="rv-play-btn" title="Play animation" style="' +
-                        'background:#3b82f6;border:none;border-radius:6px;' +
-                        'color:#fff;font-size:14px;width:30px;height:30px;' +
-                        'cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">' +
-                    '▶</button>' +
-                    '<div style="flex:1;min-width:0;">' +
-                        '<div style="font-size:10px;color:#94a3b8;margin-bottom:3px;white-space:nowrap;">🌧 Radar animation</div>' +
-                        '<input id="rv-slider" type="range" min="0" max="' + (frameUrls.length-1) + '" value="' + currentFrame + '" ' +
-                            'style="width:100%;accent-color:#3b82f6;cursor:pointer;">' +
-                    '</div></div>';
-                var row2 = '<div id="rv-time-label" style="font-size:11px;color:#e2e8f0;text-align:center;">' +
-                    (frameTimes[currentFrame] || '') + '</div>';
-                ctrl.innerHTML = row1 + row2;
-
-                // Wire up events after inserting
-                setTimeout(function() {{
-                    var playBtn = document.getElementById('rv-play-btn');
-                    if (playBtn) playBtn.addEventListener('click', togglePlay);
-                    var slider = document.getElementById('rv-slider');
-                    if (slider) {{
-                        slider.addEventListener('input', function() {{
-                            if (playing) {{ clearInterval(timer); playing = false; document.getElementById('rv-play-btn').textContent = '▶'; }}
-                            setFrame(parseInt(this.value, 10));
-                        }});
-                    }}
-                }}, 50);
-            }}
-
-            document.body.appendChild(ctrl);
-
-            // ── Legend (bottom-right) ───────────────────────────────────
-            var legend = document.createElement('div');
-            legend.style.cssText = [
-                'position:fixed',
-                'bottom:28px',
-                'right:14px',
-                'z-index:1200',
-                'background:rgba(15,23,42,0.82)',
-                'backdrop-filter:blur(12px)',
-                '-webkit-backdrop-filter:blur(12px)',
-                'border:1px solid rgba(255,255,255,0.14)',
-                'border-radius:14px',
-                'padding:10px 14px',
-                'font-family:Inter,system-ui,sans-serif',
-                'font-size:11px',
-                'color:#e2e8f0',
-                'box-shadow:0 4px 20px rgba(0,0,0,0.5)',
-                'min-width:130px',
-            ].join(';');
-
-            legend.innerHTML = [
-                '<div style="font-weight:700;margin-bottom:7px;font-size:12px;">Radar intensity</div>',
-                '<div style="display:flex;flex-direction:column;gap:4px;">',
-                _legendRow('#99f', 'Very light (&lt;0.1 mm/h)'),
-                _legendRow('#36f', 'Light (0.1–1 mm/h)'),
-                _legendRow('#3c3', 'Moderate (1–4 mm/h)'),
-                _legendRow('#ff0', 'Heavy (4–16 mm/h)'),
-                _legendRow('#f80', 'Very heavy (16–50 mm/h)'),
-                _legendRow('#f00', 'Extreme (&gt;50 mm/h)'),
-                '</div>',
-                '<div style="margin-top:8px;font-size:9px;color:#64748b;">{rv_time_label}</div>',
-                '<div style="margin-top:3px;font-size:9px;color:#64748b;">Radar © <a href=\\"https://rainviewer.com\\" target=\\"_blank\\" style=\\"color:#94a3b8;\\">RainViewer</a></div>',
-            ].join('');
-
-            document.body.appendChild(legend);
-
-            // Raise marker pane above radar (z-index)
-            var style = document.createElement('style');
-            style.textContent = '.leaflet-marker-pane {{ z-index: 650 !important; }} .leaflet-tooltip-pane {{ z-index: 660 !important; }} .leaflet-popup-pane {{ z-index: 670 !important; }}';
-            document.head.appendChild(style);
-        }}
-
-        function _legendRow(color, label) {{
-            return '<div style="display:flex;align-items:center;gap:6px;">' +
-                '<div style="width:16px;height:10px;border-radius:3px;background:' + color + ';flex-shrink:0;"></div>' +
-                '<span>' + label + '</span></div>';
-        }}
-    }})();
+    # 7. Bottom-left glass-style temperature gradient legend (pure HTML/CSS, pointer-events: none)
+    legend_html = f"""
+    {{% macro html(this, kwargs) %}}
+    <div id="temp-map-legend" style="
+        position: fixed;
+        bottom: 24px;
+        left: 20px;
+        z-index: 1000;
+        background: rgba(15, 23, 42, 0.82);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        padding: 10px 14px;
+        color: #f1f5f9;
+        font-family: 'Inter', -apple-system, system-ui, sans-serif;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        pointer-events: none;
+        user-select: none;
+        min-width: 210px;
+    ">
+        <div style="font-size: 11px; font-weight: 700; color: #ffffff; margin-bottom: 6px; letter-spacing: 0.02em;">
+            Temperature Heat Map (°C)
+        </div>
+        <div style="
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #00ffff, #00ff00, #ffff00, #ff7f00, #ff0000);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+        "></div>
+        <div style="
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 600;
+            color: #cbd5e1;
+        ">
+            <span>10°</span>
+            <span>20°</span>
+            <span>30°</span>
+            <span>40°C</span>
+        </div>
+        <div style="font-size: 9px; color: #94a3b8; margin-top: 6px; text-align: right;">
+            {time_label}
+        </div>
+    </div>
+    <style>
+        /* Disable mouse pointer changes on markers */
+        .leaflet-marker-icon {{ cursor: default !important; pointer-events: none !important; }}
+        .leaflet-interactive {{ cursor: default !important; }}
+    </style>
     {{% endmacro %}}
     """
 
-    # Use MacroElement to inject the JS
-    from folium import MacroElement
-    from jinja2 import Template as JinjaTemplate
-
-    class RadarAnimControl(MacroElement):
-        def __init__(self, html_str):
+    class HeatMapLegend(MacroElement):
+        def __init__(self, template_str):
             super().__init__()
-            self._template = JinjaTemplate(html_str)
+            self._template = Template(template_str)
 
-    radar_ctrl = RadarAnimControl(animation_macro_html)
-    india_map.get_root().add_child(radar_ctrl)
+    india_map.get_root().add_child(HeatMapLegend(legend_html))
 
     rendered_html = india_map.get_root().render()
     return HttpResponse(rendered_html, content_type="text/html")
