@@ -11,6 +11,25 @@ All data loads via **AJAX (no page reloads)** — search a city or use geolocati
 
 ---
 
+## 📸 Screenshots
+
+### Main Weather Dashboard & 5-Day ML Forecast
+![Main Weather Dashboard](screenshots/dashboard.jpg)
+
+### Interactive India Live Weather Map (Folium)
+![India Live Weather Map](screenshots/india-weather-map.jpg)
+
+### SMS Weather Alerts Setup & OTP Verification
+![SMS Weather Alerts Setup](screenshots/sms-alerts-setup.jpg)
+
+### WeatherSense Sign-In
+![WeatherSense Sign-In](screenshots/login.png)
+
+### Twilio SMS Alerts & Daily Morning Briefing
+<img src="screenshots/sms-notifications.jpg" alt="Twilio SMS Alerts on Mobile" width="320" />
+
+---
+
 ## 🔸 Features at a Glance
 
 ### Public vs Members Access
