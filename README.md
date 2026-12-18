@@ -562,3 +562,23 @@ The app features full user authentication powered by `django.contrib.auth` and `
 ## 📄 License
 
 This project is for **educational purposes**. Weather data © OpenWeatherMap. Historical training data © [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Map tiles © Esri & GIS User Community. City images © respective Wikipedia/Wikimedia contributors under Creative Commons licenses.
+
+---
+
+## ⭐ Favourites Module (`favourites`)
+
+- **App**: Standalone `favourites` Django app (`favourites/models.py`, `favourites/services.py`, `favourites/views.py`, `favourites/urls.py`).
+- **Model**: `FavoriteCity` (`user`, `name`, `country`, `lat`, `lon`, `position`, `created_at`) with `UniqueConstraint` on `(user, name, country)` and a max limit of 20 cities per user.
+- **Routes**:
+  - `GET /favourites/` — Favourites page extending `base_app.html`.
+  - `GET, POST /api/favourites/` — List or add a favourite city (members only; 401 JSON for guests).
+  - `DELETE /api/favourites/<id>/` — Remove a favourite city.
+  - `POST /api/favourites/reorder/` — Persist custom ordering (`{"ids": [...]}`).
+  - `POST /api/favourites/import/` — Merge `localStorage` favourites after sign-in.
+  - `/api/favorites/` — Deprecated alias forwarding to `/api/favourites/`.
+
+## 📍 Geolocation & Instant SMS Updates
+
+- **Geolocation**: `GET /api/weather/?lat=<lat>&lon=<lon>` and `GET /api/forecast/?lat=<lat>&lon=<lon>` validate coordinates (`lat` `-90..90`, `lon` `-180..180`), round to 2 decimals for 10-minute caching, and return `"source": "geolocation"`.
+- **Instant SMS**: `POST /api/sms/send-now/` sends an immediate weather update SMS for the selected city to a verified `Subscriber`.
+- **Auth & UI**: Shared sidebar/topbar shell (`templates/base_app.html`, `weatherapp/static/weatherapp/css/app.css`) and redesigned auth pages (`weatherapp/templates/registration/base_auth.html`, `login.html`, `signup.html`).

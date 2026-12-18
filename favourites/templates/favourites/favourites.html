@@ -1,0 +1,31 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block content %}
+<section class="view on" id="favourites-page" aria-labelledby="h-fav-page">
+  <div class="row" style="justify-content:space-between; margin-bottom:16px;">
+    <h2 id="h-fav-page" tabindex="-1">Favourites</h2>
+    {% if user.is_authenticated %}
+    <button type="button" class="btn" id="fav-add-btn">Add current city</button>
+    {% endif %}
+  </div>
+  {% if user.is_authenticated %}
+  <div id="fav-grid" class="grid"></div>
+  <div class="card empty-state hidden" id="fav-empty">
+    <h3>No favourites yet</h3>
+    <p class="k">Add the current city to open it in one tap.</p>
+  </div>
+  {% else %}
+  <div class="card locked">
+    <h3>Sign in to save favourite cities</h3>
+    <a href="{% url 'account_login' %}?next=/favourites/" class="btn">Sign in</a>
+  </div>
+  {% endif %}
+</section>
+<script src="{% static 'favourites/favourites.js' %}"></script>
+<script>
+  if (window.Favourites) {
+    window.Favourites.init();
+  }
+</script>
+{% endblock %}

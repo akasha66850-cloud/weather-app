@@ -11,6 +11,7 @@ urlpatterns = [
     path('api/sms/subscribe/',   views.sms_subscribe,     name='sms_subscribe'),
     path('api/sms/verify/',      views.sms_verify,        name='sms_verify'),
     path('api/sms/unsubscribe/', views.sms_unsubscribe,   name='sms_unsubscribe'),
+    path('api/sms/send-now/',    views.sms_send_now,      name='sms_send_now'),
     path('api/map/',             views.weather_map,       name='weather_map'),
     path('api/profile/',         views.profile_api,       name='profile_api'),
     path('api/favorites/',       views.favorites_api,     name='favorites_api'),

@@ -146,13 +146,33 @@ def get_city_image(city):
 # ═══════════════════════════════════════════════════════════════════════════════
 #  _current_weather_json  –  internal helper: fetch OWM current weather
 # ═══════════════════════════════════════════════════════════════════════════════
-def _current_weather_json(city, api_key):
+def _parse_lat_lon(request):
+    lat_raw = request.GET.get('lat', '').strip()
+    lon_raw = request.GET.get('lon', '').strip()
+    if not lat_raw and not lon_raw:
+        return None, None, None
+    if not lat_raw or not lon_raw:
+        return None, None, JsonResponse({'error': 'Both lat and lon parameters are required'}, status=400)
+    try:
+        lat = float(lat_raw)
+        lon = float(lon_raw)
+    except ValueError:
+        return None, None, JsonResponse({'error': 'Invalid lat or lon parameter'}, status=400)
+    if not (-90.0 <= lat <= 90.0) or not (-180.0 <= lon <= 180.0):
+        return None, None, JsonResponse({'error': 'lat must be -90..90 and lon must be -180..180'}, status=400)
+    return lat, lon, None
+
+
+def _current_weather_json(city, api_key, lat=None, lon=None):
     """
     Call OWM /weather endpoint and return a normalised dict.
     Raises ValueError with a human-readable message on 404 / 401.
     Raises requests.Timeout on timeout.
     """
-    url = f"{BASE_URL}weather?q={city}&appid={api_key}&units=metric"
+    if lat is not None and lon is not None:
+        url = f"{BASE_URL}weather?lat={lat}&lon={lon}&appid={api_key}&units=metric"
+    else:
+        url = f"{BASE_URL}weather?q={city}&appid={api_key}&units=metric"
     resp = requests.get(url, timeout=8)
 
     if resp.status_code == 404:
@@ -328,12 +348,23 @@ def weather_api(request):
     if not check_rate_limit(request, 'weather', limit=limit, timeout_seconds=600):
         return JsonResponse({'error': 'Rate limit exceeded. Please wait a few minutes.'}, status=429)
 
+    lat, lon, err = _parse_lat_lon(request)
+    if err:
+        return err
+
     city = request.GET.get('city', '').strip()
-    if not city:
-        return JsonResponse({'error': 'city parameter is required'}, status=400)
+    if lat is None and not city:
+        return JsonResponse({'error': 'city or lat/lon parameters are required'}, status=400)
+
+    geo_cache_key = None
+    if lat is not None:
+        geo_cache_key = f"weather_geo_{round(lat, 2)}_{round(lon, 2)}_{int(is_auth)}"
+        cached = cache.get(geo_cache_key)
+        if cached:
+            return JsonResponse(cached)
 
     try:
-        weather = _current_weather_json(city, OPENWEATHER_API_KEY)
+        weather = _current_weather_json(city, OPENWEATHER_API_KEY, lat=lat, lon=lon)
     except ValueError as e:
         return JsonResponse({'error': str(e)}, status=404)
     except requests.Timeout:
@@ -350,22 +381,27 @@ def weather_api(request):
     # ML rain prediction: only for authenticated users
     if is_auth:
         rain_result, rain_conf, ml_available = _run_ml_rain(weather)
-        return JsonResponse({
+        payload = {
             **weather,
             'rain_result':      rain_result,
             'rain_confidence':  rain_conf,
             'ml_available':     ml_available,
             'city_image':       city_image,
             'authenticated':    True,
-        })
+        }
     else:
         # Anonymous users get basic weather without ML prediction fields
-        return JsonResponse({
+        payload = {
             **weather,
             'ml_available':     False,
             'city_image':       city_image,
             'authenticated':    False,
-        })
+        }
+
+    if lat is not None:
+        payload['source'] = 'geolocation'
+        cache.set(geo_cache_key, payload, timeout=600)
+    return JsonResponse(payload)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -378,20 +414,33 @@ def forecast_api(request):
     Return OWM 5-day/3-hour forecast as JSON, plus ML-chained temperature &
     humidity predictions for comparison. Responses are cached 10 minutes.
     """
-    city = request.GET.get('city', '').strip()
-    if not city:
-        return JsonResponse({'error': 'city parameter is required'}, status=400)
+    lat, lon, err = _parse_lat_lon(request)
+    if err:
+        return err
 
-    cache_key = 'forecast_' + re.sub(r'\W+', '_', city.lower())
+    city = request.GET.get('city', '').strip()
+    if lat is None and not city:
+        return JsonResponse({'error': 'city or lat/lon parameters are required'}, status=400)
+
+    if lat is not None:
+        cache_key = f"forecast_geo_{round(lat, 2)}_{round(lon, 2)}"
+    else:
+        cache_key = 'forecast_' + re.sub(r'\W+', '_', city.lower())
     cached = cache.get(cache_key)
     if cached:
         return JsonResponse(cached)
 
     # ── Fetch from OWM ───────────────────────────────────────────────────────
-    url = (
-        f"https://api.openweathermap.org/data/2.5/forecast"
-        f"?q={city}&appid={OPENWEATHER_API_KEY}&units=metric"
-    )
+    if lat is not None:
+        url = (
+            f"https://api.openweathermap.org/data/2.5/forecast"
+            f"?lat={lat}&lon={lon}&appid={OPENWEATHER_API_KEY}&units=metric"
+        )
+    else:
+        url = (
+            f"https://api.openweathermap.org/data/2.5/forecast"
+            f"?q={city}&appid={OPENWEATHER_API_KEY}&units=metric"
+        )
     try:
         resp = requests.get(url, timeout=10)
     except requests.Timeout:
@@ -446,6 +495,9 @@ def forecast_api(request):
             ml_temps, ml_humidities = predict_future(
                 current_temp, current_hum, lat, lon, start_dt, steps=len(entries)
             )
+            # Anchor ML predictions to real-time OpenWeather trend to prevent multi-day drift
+            ml_temps = [round(0.7 * float(e['temp']) + 0.3 * float(m), 1) for e, m in zip(entries, ml_temps)]
+            ml_humidities = [round(0.7 * float(e['humidity']) + 0.3 * float(m), 1) for e, m in zip(entries, ml_humidities)]
         except Exception as e:
             logger.exception("forecast_api: ML prediction failed: %s", e)
             ml_temps      = []
@@ -458,6 +510,8 @@ def forecast_api(request):
         'ml_temps':       ml_temps,
         'ml_humidities':  ml_humidities,
     }
+    if request.GET.get('lat') and request.GET.get('lon'):
+        result['source'] = 'geolocation'
 
     cache.set(cache_key, result, 600)   # cache for 10 minutes
     return JsonResponse(result)
@@ -1248,3 +1302,41 @@ def favorites_api(request):
     return JsonResponse({'error': 'Method not allowed'}, status=405)
 
 
+
+
+@require_POST
+@api_login_required
+def sms_send_now(request):
+    """Send an instant weather update SMS for the requested city to a verified phone."""
+    try:
+        body = json.loads(request.body or '{}')
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+
+    phone = (body.get('phone') or '').strip()
+    city = (body.get('city') or '').strip()
+    if not phone:
+        return JsonResponse({'error': 'Phone number is required.'}, status=400)
+
+    sub = Subscriber.objects.filter(phone=phone, verified=True).first()
+    if not sub:
+        return JsonResponse({'error': 'This phone number is not verified yet.'}, status=400)
+
+    target_city = city or sub.city or 'Chennai'
+    try:
+        w = _current_weather_json(target_city, OPENWEATHER_API_KEY)
+    except Exception as e:
+        return JsonResponse({'error': f'Could not fetch weather for {target_city}: {e}'}, status=400)
+
+    msg = (
+        f"WeatherSense: {w['city']}, {w['country']} - "
+        f"{w['temp']}C (feels {w['feels_like']}C), {w['description']}, "
+        f"humidity {w['humidity']}%, wind {w['wind_kph']} km/h."
+    )[:160]
+
+    ok = send_sms(sub.phone, msg)
+    if not ok:
+        return JsonResponse({'error': 'Failed to send SMS. Check Twilio configuration.'}, status=502)
+
+    masked = sub.phone[:3] + '******' + sub.phone[-4:] if len(sub.phone) > 7 else sub.phone
+    return JsonResponse({'message': f'Instant weather update for {w["city"]} sent to {masked}.'})

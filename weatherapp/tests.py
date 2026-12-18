@@ -254,3 +254,42 @@ class PredictFutureTests(TestCase):
         temps, hums = predict_future(32.0, 70.0, 13.08, 80.27, start, steps=5)
         self.assertEqual(len(temps), 5)
         self.assertEqual(len(hums),  5)
+
+
+class GeolocationApiTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import User
+        from django.core.cache import cache
+        cache.clear()
+        self.user = User.objects.create_user(username='geo_user', email='geo@example.com', password='Password123!')
+
+    def test_weather_out_of_range_lat_lon_returns_400(self):
+        resp = self.client.get('/api/weather/?lat=95&lon=80')
+        self.assertEqual(resp.status_code, 400)
+        resp2 = self.client.get('/api/weather/?lat=13&lon=200')
+        self.assertEqual(resp2.status_code, 400)
+
+    def test_forecast_guest_returns_401(self):
+        resp = self.client.get('/api/forecast/?lat=13.08&lon=80.27')
+        self.assertEqual(resp.status_code, 401)
+
+    @patch('weatherapp.views.get_city_image', return_value={'image_url': None})
+    @patch('weatherapp.views._current_weather_json')
+    def test_weather_valid_lat_lon_and_cache_rounding(self, mock_weather, _mock_img):
+        mock_weather.return_value = {
+            'city': 'Chennai', 'country': 'IN', 'temp': 30, 'feels_like': 33,
+            'temp_min': 28, 'temp_max': 32, 'humidity': 70, 'pressure': 1012,
+            'visibility': 10000, 'clouds': 20, 'description': 'clear sky',
+            'icon': '01d', 'wind_kph': 10.0, 'wind_direction': 'E',
+            'tz_offset': 19800, 'current_datetime': 'Dec. 18, 2026, 11:00 p.m.',
+            'lat': 13.08, 'lon': 80.27,
+        }
+        resp = self.client.get('/api/weather/?lat=13.084&lon=80.274')
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data['city'], 'Chennai')
+        self.assertEqual(data['source'], 'geolocation')
+        # Nearby coordinate rounding to same 2-decimal cache key (13.08, 80.27) hits cache
+        resp2 = self.client.get('/api/weather/?lat=13.081&lon=80.271')
+        self.assertEqual(resp2.status_code, 200)
+        self.assertEqual(mock_weather.call_count, 1)

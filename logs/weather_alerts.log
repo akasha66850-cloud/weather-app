@@ -1,0 +1,1401 @@
+======================================================== 
+[30-11-2026 12:01:09.95] Starting check_weather_alerts 
+======================================================== 
+Error fetching forecast for Tiruppur: HTTPSConnectionPool(host='api.openweathermap.org', port=443): Max retries exceeded with url: /data/2.5/forecast?q=Tiruppur&appid=de6283cf5421b4eaf993e1e363c6df7c&units=metric (Caused by NameResolutionError("HTTPSConnection(host='api.openweathermap.org', port=443): Failed to resolve 'api.openweathermap.org' ([Errno 11001] getaddrinfo failed)"))
+Starting severe weather alert check...
+Could not retrieve forecast for 'Tiruppur'. Skipping.
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 12:01:12.96] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 13:22:53.08] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[30-11-2026 13:30:01.97] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 13:30:04.96] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 14:00:02.15] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[30-11-2026 14:30:02.20] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 14:30:05.32] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 15:04:17.46] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[30-11-2026 15:30:02.87] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 15:30:05.89] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 16:00:03.07] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 16:00:05.84] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 16:30:03.14] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 16:30:06.62] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 17:32:32.57] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 17:32:36.51] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 18:00:03.15] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 18:00:06.25] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 18:30:02.35] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 18:30:06.42] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 19:00:02.21] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 19:00:05.12] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 19:30:02.40] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[30-11-2026 20:10:46.06] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 20:10:51.20] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 20:30:02.68] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+^C======================================================== 
+[30-11-2026 21:00:02.91] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 21:00:05.87] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 21:30:02.98] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[30-11-2026 22:00:03.13] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[30-11-2026 22:00:06.06] Finished with exit code 0 
+ 
+======================================================== 
+[30-11-2026 22:51:43.43] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[30-11-2026 23:00:02.96] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[30-11-2026 23:30:02.65] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+^C======================================================== 
+[01-12-2026  0:00:02.75] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[01-12-2026  0:30:03.03] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+======================================================== 
+[01-12-2026  1:00:03.27] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[01-12-2026  1:30:02.92] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[01-12-2026  1:30:05.99] Finished with exit code 0 
+ 
+======================================================== 
+[01-12-2026  7:06:59.43] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[01-12-2026  7:07:03.56] Finished with exit code 0 
+ 
+======================================================== 
+[01-12-2026  7:30:02.66] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[01-12-2026  7:30:06.88] Finished with exit code 0 
+ 
+======================================================== 
+[01-12-2026  8:00:02.59] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[01-12-2026  8:00:06.00] Finished with exit code 0 
+ 
+======================================================== 
+[01-12-2026  8:30:02.68] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[01-12-2026 17:17:10.98] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[01-12-2026 17:22:01.17] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[01-12-2026 17:22:04.97] Finished with exit code 0 
+ 
+======================================================== 
+[01-12-2026 17:30:02.13] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+======================================================== 
+[01-12-2026 18:00:03.87] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+======================================================== 
+[01-12-2026 18:30:02.98] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[01-12-2026 19:00:02.76] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[01-12-2026 20:30:00.19] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[02-12-2026 10:30:02.93] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 11:00:02.41] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Alert sent to +919626136056 for Tiruppur: SM0e39e2ac280a8a9349b26d152633fb08
+Completed check_weather_alerts. Sent 1 alert(s).
+[02-12-2026 11:00:08.26] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 11:31:39.44] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 12:00:02.58] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[02-12-2026 12:00:05.60] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 12:30:02.23] Starting check_weather_alerts 
+======================================================== 
+System check identified some issues:
+
+WARNINGS:
+weatherapp.Subscriber.morning_time: (fields.W161) Fixed default value provided.
+	HINT: It seems you set a fixed date / time / datetime value as default for this field. This may not be what you want. If you want to have the current date as default, use `django.utils.timezone.now`
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[02-12-2026 12:30:05.29] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 13:12:54.70] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 15:07:09.05] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 15:31:26.12] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 16:00:02.76] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[02-12-2026 16:00:05.57] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 16:30:02.26] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 17:02:13.51] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 17:30:02.64] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Alert sent to +919626136056 for Tiruppur: SM911be36c7b2023ce6152d61a00007477
+Completed check_weather_alerts. Sent 1 alert(s).
+[02-12-2026 17:30:06.99] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 18:00:02.60] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[02-12-2026 18:00:05.81] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 18:30:02.61] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 19:00:02.63] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[02-12-2026 19:00:05.74] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 19:30:03.11] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[02-12-2026 19:30:11.07] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 20:12:30.56] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 20:30:03.43] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 21:09:10.20] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 21:30:02.88] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[02-12-2026 21:30:06.41] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 22:00:02.72] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[02-12-2026 22:59:50.06] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[02-12-2026 23:00:00.49] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 23:00:03.26] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[02-12-2026 23:00:13.69] Finished with exit code 0 
+ 
+======================================================== 
+[02-12-2026 23:30:02.76] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Alert sent to +919626136056 for Tiruppur: SMd712aea666dda04f5d1afc01adf5ce3a
+Completed check_weather_alerts. Sent 1 alert(s).
+[02-12-2026 23:30:08.74] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  0:00:01.98] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  0:00:05.19] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  0:30:01.99] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[03-12-2026  1:02:22.41] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  1:09:52.26] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  1:31:04.57] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  4:51:52.43] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  5:00:02.65] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  5:00:05.27] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  5:30:02.37] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  5:30:05.84] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  6:04:49.49] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  6:04:52.27] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  6:30:02.12] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  6:30:06.78] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  7:00:02.30] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  7:00:05.52] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  7:30:02.12] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  7:30:05.21] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  8:00:02.66] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026  8:00:05.34] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026  8:30:02.30] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[03-12-2026 13:25:16.95] Starting check_weather_alerts 
+======================================================== 
+Error fetching forecast for Tiruppur: HTTPSConnectionPool(host='api.openweathermap.org', port=443): Max retries exceeded with url: /data/2.5/forecast?q=Tiruppur&appid=de6283cf5421b4eaf993e1e363c6df7c&units=metric (Caused by NameResolutionError("HTTPSConnection(host='api.openweathermap.org', port=443): Failed to resolve 'api.openweathermap.org' ([Errno 11001] getaddrinfo failed)"))
+Starting severe weather alert check...
+Could not retrieve forecast for 'Tiruppur'. Skipping.
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026 13:25:25.71] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026 17:17:35.90] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[03-12-2026 17:30:02.54] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026 17:30:06.18] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026 18:00:02.86] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[03-12-2026 18:30:02.85] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[03-12-2026 21:46:46.95] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026 21:46:57.08] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026 22:00:02.72] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[03-12-2026 22:30:02.49] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026 22:30:06.37] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026 23:00:02.46] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026 23:00:07.52] Finished with exit code 0 
+ 
+======================================================== 
+[03-12-2026 23:39:28.28] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[03-12-2026 23:39:44.65] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026  0:08:42.65] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Alert sent to +919626136056 for Tiruppur: SMc173a0cfb24e12a2d1eae08161b39404
+Completed check_weather_alerts. Sent 1 alert(s).
+[04-12-2026  0:08:59.07] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026  0:30:02.82] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+^C======================================================== 
+[04-12-2026  6:37:01.26] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026  6:37:09.19] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026  7:00:03.11] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026  7:00:10.79] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026  7:30:03.03] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026  7:30:10.15] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026  8:00:03.17] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026  8:00:12.01] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026  8:30:03.00] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026  8:30:09.81] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 11:23:12.52] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[04-12-2026 11:30:03.26] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[04-12-2026 12:00:02.96] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 12:00:09.24] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 12:30:02.69] Starting check_weather_alerts 
+======================================================== 
+System check identified some issues:
+
+WARNINGS:
+weatherapp.Subscriber.morning_time: (fields.W161) Fixed default value provided.
+	HINT: It seems you set a fixed date / time / datetime value as default for this field. This may not be what you want. If you want to have the current date as default, use `django.utils.timezone.now`
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 12:30:06.26] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 13:08:59.42] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[04-12-2026 13:30:02.73] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[04-12-2026 14:00:26.82] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 14:00:33.33] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 15:51:09.03] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[04-12-2026 16:11:25.07] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[04-12-2026 16:30:02.86] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[04-12-2026 17:04:40.61] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 17:04:49.71] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 17:47:12.64] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 17:47:16.31] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 18:00:02.19] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[04-12-2026 18:30:02.03] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 18:30:04.83] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 19:00:02.05] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 19:00:05.10] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 19:30:55.14] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 20:07:20.72] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 20:30:02.93] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 20:30:05.43] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 21:00:51.09] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 21:00:55.45] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 21:30:24.26] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 21:30:27.76] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 22:00:02.83] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 22:00:05.58] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 22:30:02.75] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[04-12-2026 23:00:02.81] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 23:00:05.54] Finished with exit code 0 
+ 
+======================================================== 
+[04-12-2026 23:30:02.88] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[04-12-2026 23:30:05.46] Finished with exit code 0 
+ 
+======================================================== 
+[05-12-2026  0:00:02.88] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[05-12-2026  0:00:06.24] Finished with exit code 0 
+ 
+======================================================== 
+[05-12-2026  0:30:02.60] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[05-12-2026  0:30:05.55] Finished with exit code 0 
+ 
+======================================================== 
+[05-12-2026  1:00:02.51] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+^C======================================================== 
+[05-12-2026  1:30:02.51] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[05-12-2026  1:30:06.91] Finished with exit code 0 
+ 
+======================================================== 
+[05-12-2026  2:06:10.35] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[05-12-2026  3:47:08.64] Finished with exit code 0 
+ 
+======================================================== 
+[05-12-2026  4:00:03.20] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[05-12-2026  4:30:02.79] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[05-12-2026  4:30:08.76] Finished with exit code 0 
+ 
+======================================================== 
+[05-12-2026  5:00:02.80] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[05-12-2026  5:00:05.72] Finished with exit code 0 
+ 
+======================================================== 
+[05-12-2026  7:51:41.52] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[05-12-2026  8:00:01.86] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[05-12-2026  8:33:55.11] Starting check_weather_alerts 
+======================================================== 
+Error fetching forecast for Tiruppur: HTTPSConnectionPool(host='api.openweathermap.org', port=443): Max retries exceeded with url: /data/2.5/forecast?q=Tiruppur&appid=de6283cf5421b4eaf993e1e363c6df7c&units=metric (Caused by NameResolutionError("HTTPSConnection(host='api.openweathermap.org', port=443): Failed to resolve 'api.openweathermap.org' ([Errno 11001] getaddrinfo failed)"))
+Starting severe weather alert check...
+Could not retrieve forecast for 'Tiruppur'. Skipping.
+Completed check_weather_alerts. Sent 0 alert(s).
+[05-12-2026 13:09:15.03] Finished with exit code 0 
+ 
+======================================================== 
+[05-12-2026 13:30:02.38] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[05-12-2026 14:00:02.45] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[05-12-2026 17:38:45.73] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[05-12-2026 18:00:02.89] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+^C======================================================== 
+[06-12-2026  2:39:35.03] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[06-12-2026  3:00:02.58] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[06-12-2026 16:14:48.35] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[06-12-2026 16:30:02.87] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[06-12-2026 17:00:02.58] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[06-12-2026 17:30:02.58] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 17:30:06.46] Finished with exit code 0 
+ 
+======================================================== 
+[06-12-2026 18:00:02.69] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 18:00:06.82] Finished with exit code 0 
+ 
+======================================================== 
+[06-12-2026 18:30:02.56] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 18:30:05.33] Finished with exit code 0 
+ 
+======================================================== 
+[06-12-2026 19:00:02.52] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 19:00:05.24] Finished with exit code 0 
+ 
+======================================================== 
+[06-12-2026 19:30:02.86] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 19:30:07.17] Finished with exit code 0 
+ 
+======================================================== 
+[06-12-2026 20:00:09.18] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 20:00:13.95] Finished with exit code 0 
+ 
+======================================================== 
+[06-12-2026 20:30:02.46] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[06-12-2026 21:00:02.72] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[06-12-2026 21:30:02.51] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 21:30:06.13] Finished with exit code 0 
+ 
+======================================================== 
+[06-12-2026 22:00:02.79] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[06-12-2026 22:30:02.76] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 22:30:05.77] Finished with exit code 0 
+ 
+======================================================== 
+[06-12-2026 23:08:57.74] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 23:09:04.31] Finished with exit code 0 
+ 
+======================================================== 
+[06-12-2026 23:30:02.51] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[06-12-2026 23:30:05.49] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026  0:00:02.52] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026  0:00:05.99] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026  0:30:02.43] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[07-12-2026  1:00:02.50] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026  1:00:06.24] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026  1:30:02.66] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026  1:30:05.59] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026  2:00:02.48] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026  2:00:05.51] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026  2:30:02.70] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026  2:30:05.34] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026  6:21:59.99] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[07-12-2026  6:30:02.89] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[07-12-2026  7:00:02.84] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026  7:00:07.23] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026  7:30:03.08] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[07-12-2026  8:00:02.46] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026  8:00:05.83] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026 15:33:15.42] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[07-12-2026 16:00:02.86] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026 16:00:05.69] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026 16:30:02.36] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026 16:30:05.11] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026 21:20:53.99] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026 21:21:00.36] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026 21:30:02.81] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[07-12-2026 21:30:10.58] Finished with exit code 0 
+ 
+======================================================== 
+[07-12-2026 23:35:35.33] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[08-12-2026  0:00:02.63] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[08-12-2026  0:30:02.49] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[08-12-2026 16:36:21.27] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 16:36:46.96] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 17:00:06.04] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+^C======================================================== 
+[08-12-2026 17:30:02.15] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[08-12-2026 18:00:02.32] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 18:00:05.38] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 18:30:02.24] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 18:30:06.78] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 19:02:22.07] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 19:02:37.25] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 19:30:02.96] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 19:30:07.08] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 20:00:02.66] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 20:00:06.58] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 20:30:02.64] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 20:30:06.55] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 21:00:02.64] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 21:00:08.44] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 21:31:17.17] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 21:31:24.28] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 22:00:02.95] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+^C======================================================== 
+[08-12-2026 22:30:04.02] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 22:30:08.51] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 23:00:03.06] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 23:00:05.87] Finished with exit code 0 
+ 
+======================================================== 
+[08-12-2026 23:30:02.85] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[08-12-2026 23:30:05.78] Finished with exit code 0 
+ 
+======================================================== 
+[09-12-2026  0:00:02.89] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[09-12-2026  0:30:02.89] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[09-12-2026  0:30:07.15] Finished with exit code 0 
+ 
+======================================================== 
+[09-12-2026  1:00:02.87] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[09-12-2026  1:30:02.38] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[09-12-2026  2:00:02.65] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[09-12-2026  5:52:21.73] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[09-12-2026  5:52:33.16] Finished with exit code 0 
+ 
+======================================================== 
+[09-12-2026  6:00:02.41] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[09-12-2026  6:00:06.42] Finished with exit code 0 
+ 
+======================================================== 
+[09-12-2026  7:18:03.03] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[09-12-2026  7:18:17.87] Finished with exit code 0 
+ 
+======================================================== 
+[09-12-2026  7:30:02.52] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[09-12-2026  8:00:02.51] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[09-12-2026  8:30:02.34] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[09-12-2026  8:30:05.25] Finished with exit code 0 
+ 
+======================================================== 
+[09-12-2026 17:38:24.57] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[09-12-2026 18:00:02.49] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[09-12-2026 18:00:06.66] Finished with exit code 0 
+ 
+======================================================== 
+[09-12-2026 18:30:02.72] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[09-12-2026 17:30:02.92] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[09-12-2026 23:15:24.92] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[10-12-2026  0:01:53.06] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026  0:08:05.10] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026  0:36:21.37] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026  1:44:18.39] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026  2:00:03.07] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026  2:00:12.44] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 10:39:29.69] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[10-12-2026 11:00:02.46] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026 11:30:02.28] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026 12:00:02.66] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 12:00:10.08] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 12:30:02.77] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 12:30:16.67] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 13:06:58.85] Starting check_weather_alerts 
+======================================================== 
+Error fetching forecast for Tiruppur: HTTPSConnectionPool(host='api.openweathermap.org', port=443): Max retries exceeded with url: /data/2.5/forecast?q=Tiruppur&appid=de6283cf5421b4eaf993e1e363c6df7c&units=metric (Caused by NameResolutionError("HTTPSConnection(host='api.openweathermap.org', port=443): Failed to resolve 'api.openweathermap.org' ([Errno 11001] getaddrinfo failed)"))
+Starting severe weather alert check...
+Could not retrieve forecast for 'Tiruppur'. Skipping.
+Completed check_weather_alerts. Sent 0 alert(s).
+======================================================== 
+[10-12-2026 16:01:42.55] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026 16:30:01.91] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026 17:07:04.40] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 17:07:07.33] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 17:35:10.49] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026 18:01:01.44] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026 18:30:02.02] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 18:30:06.36] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 19:00:02.17] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 19:00:08.91] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 19:46:47.31] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 20:05:33.97] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 20:30:02.43] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 20:30:05.11] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 21:00:02.84] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 21:00:06.19] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 21:37:30.61] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[10-12-2026 22:00:02.11] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026 22:30:02.00] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 22:30:05.06] Finished with exit code 0 
+ 
+======================================================== 
+[10-12-2026 23:00:02.16] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[10-12-2026 23:30:01.95] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[10-12-2026 23:30:06.44] Finished with exit code 0 
+ 
+======================================================== 
+[11-12-2026  0:31:26.65] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[11-12-2026  1:00:03.04] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[11-12-2026  2:46:16.71] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[11-12-2026  6:30:02.86] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[11-12-2026  7:00:01.74] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[11-12-2026  7:00:04.83] Finished with exit code 0 
+ 
+======================================================== 
+[11-12-2026  7:30:01.79] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[11-12-2026  7:30:04.78] Finished with exit code 0 
+ 
+======================================================== 
+[11-12-2026  8:00:01.99] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[11-12-2026  8:00:05.05] Finished with exit code 0 
+ 
+======================================================== 
+[11-12-2026  8:30:01.84] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[11-12-2026  9:03:30.07] Starting check_weather_alerts 
+======================================================== 
+Error fetching forecast for Tiruppur: HTTPSConnectionPool(host='api.openweathermap.org', port=443): Max retries exceeded with url: /data/2.5/forecast?q=Tiruppur&appid=de6283cf5421b4eaf993e1e363c6df7c&units=metric (Caused by NameResolutionError("HTTPSConnection(host='api.openweathermap.org', port=443): Failed to resolve 'api.openweathermap.org' ([Errno 11001] getaddrinfo failed)"))
+Starting severe weather alert check...
+Could not retrieve forecast for 'Tiruppur'. Skipping.
+Completed check_weather_alerts. Sent 0 alert(s).
+[11-12-2026 13:31:42.16] Finished with exit code 0 
+ 
+======================================================== 
+[11-12-2026 19:12:40.65] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[11-12-2026 19:30:02.45] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[11-12-2026 19:30:05.29] Finished with exit code 0 
+ 
+======================================================== 
+[11-12-2026 20:30:22.70] Starting check_weather_alerts 
+======================================================== 
+Error fetching forecast for Tiruppur: HTTPSConnectionPool(host='api.openweathermap.org', port=443): Max retries exceeded with url: /data/2.5/forecast?q=Tiruppur&appid=de6283cf5421b4eaf993e1e363c6df7c&units=metric (Caused by NameResolutionError("HTTPSConnection(host='api.openweathermap.org', port=443): Failed to resolve 'api.openweathermap.org' ([Errno 11004] getaddrinfo failed)"))
+Starting severe weather alert check...
+Could not retrieve forecast for 'Tiruppur'. Skipping.
+Completed check_weather_alerts. Sent 0 alert(s).
+[11-12-2026 22:34:08.89] Finished with exit code 0 
+ 
+======================================================== 
+[11-12-2026 23:00:02.59] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+^C======================================================== 
+[11-12-2026 23:30:02.64] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[12-12-2026  0:32:03.79] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026  0:32:12.03] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 12:13:04.90] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[12-12-2026 12:30:03.74] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[12-12-2026 13:00:03.39] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026 13:00:09.61] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 13:30:03.50] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026 13:30:14.41] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 14:34:02.22] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[12-12-2026 15:00:02.93] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+^C======================================================== 
+[12-12-2026 15:30:50.75] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026 15:31:03.71] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 16:00:02.39] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[12-12-2026 16:30:02.32] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[12-12-2026 17:00:02.37] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[12-12-2026 17:30:02.60] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026 17:30:08.21] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 18:27:34.07] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[12-12-2026 18:30:03.09] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[12-12-2026 19:00:03.69] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[12-12-2026 19:30:02.02] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026 19:30:06.51] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 20:00:01.98] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026 20:00:04.84] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 20:30:02.45] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026 20:30:10.46] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 21:07:15.88] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[12-12-2026 21:30:01.76] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026 21:30:07.52] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 22:00:03.41] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[12-12-2026 22:00:05.97] Finished with exit code 0 
+ 
+======================================================== 
+[12-12-2026 23:53:42.18] Starting check_weather_alerts 
+======================================================== 
+======================================================== 
+[13-12-2026  0:00:02.34] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).
+[13-12-2026  0:00:08.63] Finished with exit code 0 
+ 
+======================================================== 
+[13-12-2026  0:30:02.60] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[13-12-2026  1:00:02.55] Starting check_weather_alerts 
+======================================================== 
+^C======================================================== 
+[13-12-2026  1:30:02.49] Starting check_weather_alerts 
+======================================================== 
+Starting severe weather alert check...
+Completed check_weather_alerts. Sent 0 alert(s).

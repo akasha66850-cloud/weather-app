@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}WeatherSense{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'weatherapp/css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="app">
+  <aside aria-label="Sidebar">
+    <h1>WeatherSense</h1>
+    <a href="/#dashboard" data-v="dashboard" class="on" aria-current="page">Dashboard</a>
+    <a href="/#forecast" data-v="forecast">Forecast{% if not user.is_authenticated %}<span class="side-lock" aria-hidden="true">🔒</span>{% endif %}</a>
+    <a href="/#map" data-v="map">India map{% if not user.is_authenticated %}<span class="side-lock" aria-hidden="true">🔒</span>{% endif %}</a>
+    <a href="/#favourites" data-v="favourites">Favourites{% if not user.is_authenticated %}<span class="side-lock" aria-hidden="true">🔒</span>{% endif %}</a>
+    <a href="/#sms" data-v="sms">SMS alerts{% if not user.is_authenticated %}<span class="side-lock" aria-hidden="true">🔒</span>{% endif %}</a>
+    <a href="/#news" data-v="news">News{% if not user.is_authenticated %}<span class="side-lock" aria-hidden="true">🔒</span>{% endif %}</a>
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'account_logout' %}" class="out">
+      {% csrf_token %}
+      <button type="submit" class="side-btn">Log out</button>
+    </form>
+    {% else %}
+    <a href="{% url 'account_login' %}" class="out">Sign in</a>
+    {% endif %}
+  </aside>
+  <div class="city-bg" id="bg" aria-hidden="true"></div>
+
+  <main>
+    <header class="top">
+      <strong id="topbar-city">Coimbatore, IN</strong>
+      <div class="top-search">
+        <input id="city-input" aria-label="Search city" placeholder="Search city" autocomplete="off">
+        <button type="button" class="pill" id="loc-btn" aria-label="Use my location" title="Use my location" aria-pressed="false">◎</button>
+        <button type="button" class="pill" id="search-btn" aria-label="Search">Go</button>
+        <div class="ac-dropdown" id="ac-dropdown" role="listbox"></div>
+      </div>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Unit">
+          <button type="button" id="btn-c" class="on" data-u="C" aria-pressed="true">°C</button>
+          <button type="button" id="btn-f" data-u="F" aria-pressed="false">°F</button>
+        </div>
+        <button type="button" class="pill" id="top-map-btn">India map</button>
+        {% if user.is_authenticated %}
+        <span class="pill" id="user-pill">{{ user.get_full_name|default:user.email }}</span>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="pill">Sign in</a>
+        {% endif %}
+      </div>
+    </header>
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
